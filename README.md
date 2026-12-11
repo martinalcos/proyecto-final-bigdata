@@ -46,3 +46,4 @@ Las dos revisan el trabajo de la otra para poder explicar todo en la defensa.
 - PoGoAPI (https://pogoapi.net): estadísticas, ataques, tipos, clima, jefes. Fecha en `data/FECHA.txt`.
 - Bulbapedia, *Raid Battle (GO)*: vida, multiplicador y tiempo de cada nivel de incursión.
 - Pokémon GO Hub (https://db.pokemongohub.net): referencia para comparar resultados.
+Melissa conectada
