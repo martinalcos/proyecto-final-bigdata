@@ -1,0 +1,6 @@
+# Entorno virtual (cada quien crea el suyo)
+.venv/
+venv/
+# Archivos temporales de Python y de Mac
+__pycache__/
+.DS_Store

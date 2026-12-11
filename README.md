@@ -1,0 +1,48 @@
+# ¿Qué Pokémon llevar a la incursión y cuántos jugadores hacen falta?
+
+Proyecto final de Big Data · Universidad Marista de Mérida
+
+**Integrantes:** Martin Alcocer · Melissa Díaz
+
+## La pregunta de decisión
+
+- **Qué se decide:** qué Pokémon y qué ataques llevar contra un jefe de incursión, y cuántos jugadores hacen falta.
+- **Para quién:** grupos pequeños de jugadores que no siempre juntan 5 o 6 personas.
+- **Criterio:** ganar dentro del tiempo límite con el menor número de jugadores
+  (más DPS sin caer demasiado rápido).
+
+## Cómo correrla en tu computadora
+
+```bash
+python3 -m venv .venv                 # crea el entorno virtual (solo la primera vez)
+source .venv/bin/activate             # lo activa (cada vez que abras la terminal)
+pip install -r requirements.txt       # instala las librerías (solo la primera vez)
+python consultas/descargar_datos.py   # descarga los datos (solo la primera vez)
+streamlit run app.py                  # abre la app en http://localhost:8501
+```
+
+## Qué hay en cada archivo
+
+| Archivo | Qué hace |
+|---|---|
+| `app.py` | La página: controles, recomendación, gráfica, tabla, fuentes y limitaciones |
+| `dps.py` | Todas las fórmulas: daño, DPS, TDO y jugadores mínimos |
+| `consultas/descargar_datos.py` | Descarga los datos de PoGoAPI a `data/` |
+| `consultas/verificar_cifras.py` | Imprime las cifras de un jefe para comprobarlas |
+| `data/` | Los JSON descargados y la fecha de descarga |
+
+## Rutina de trabajo en equipo
+
+1. **Antes de empezar:** `git pull` (traer lo que subió la otra).
+2. Trabajar y probar con `streamlit run app.py`.
+3. **Al terminar:** `git add .` → `git commit -m "mensaje claro"` → `git push`.
+4. Si el push es rechazado: `git pull` y luego `git push` otra vez.
+
+**Reparto:** Martín → datos y modelo (`dps.py`, `consultas/`). Melissa → app y visualizaciones (`app.py`).
+Las dos revisan el trabajo de la otra para poder explicar todo en la defensa.
+
+## Fuentes
+
+- PoGoAPI (https://pogoapi.net): estadísticas, ataques, tipos, clima, jefes. Fecha en `data/FECHA.txt`.
+- Bulbapedia, *Raid Battle (GO)*: vida, multiplicador y tiempo de cada nivel de incursión.
+- Pokémon GO Hub (https://db.pokemongohub.net): referencia para comparar resultados.
