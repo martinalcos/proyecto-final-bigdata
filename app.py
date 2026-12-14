@@ -1,14 +1,17 @@
 """
-App del proyecto final de Big Data.
+App del proyecto final de Big Data: DPS Raid Planner.
 Pregunta: ¿Qué Pokémon conviene llevar para vencer a un jefe de incursión
 y cuántos jugadores hacen falta?
 
 Para correrla:  streamlit run app.py
 Los cálculos están en dps.py; aquí solo se muestran.
+El diseño (colores, letras, tarjetas) está en estilos.css.
 """
 
+from html import escape
 from pathlib import Path
 
+import altair as alt
 import streamlit as st
 
 import dps
@@ -16,7 +19,33 @@ import dps
 # ✏️ Cambien esto por sus nombres completos
 INTEGRANTES = ["Martin Alcocer", "Melissa Díaz"]
 
-st.set_page_config(page_title="¿Qué llevar a la incursión?", page_icon="⚔️", layout="wide")
+st.set_page_config(page_title="DPS Raid Planner", page_icon="⚔️", layout="wide")
+
+# Diseño: se lee el archivo estilos.css y se aplica a toda la página
+CSS = (Path(__file__).resolve().parent / "estilos.css").read_text(encoding="utf-8")
+st.markdown(f"<style>{CSS}</style>", unsafe_allow_html=True)
+
+# Colores de la paleta
+ROSA = "#E8336B"
+COLORES_EQUIPO = ["#E8336B", "#F2A65A", "#B44FE0", "#E040A0", "#D9B36A", "#C9503A"]
+COLOR_OTROS = "#5B64A8"
+COLOR_TIPO = {
+    "Normal": "#9FA19F", "Lucha": "#FF8000", "Volador": "#81B9EF", "Veneno": "#9141CB",
+    "Tierra": "#915121", "Roca": "#AFA981", "Bicho": "#91A119", "Fantasma": "#704170",
+    "Acero": "#60A1B8", "Fuego": "#E62829", "Agua": "#2980EF", "Planta": "#3FA129",
+    "Eléctrico": "#FAC000", "Psíquico": "#EF4179", "Hielo": "#3DCEF3", "Dragón": "#5060E1",
+    "Siniestro": "#624D4E", "Hada": "#EF70EF",
+}
+
+
+def icono(nombre):
+    """Ícono de Google Material Symbols."""
+    return f'<span class="material-symbols-rounded">{nombre}</span>'
+
+
+def encabezado(nombre_icono, texto):
+    st.markdown(f'<div class="encabezado">{icono(nombre_icono)}<span>{texto}</span></div>',
+                unsafe_allow_html=True)
 
 
 # ---------------------------------------------------------------------------
@@ -41,36 +70,65 @@ archivo_fecha = dps.CARPETA_DATOS / "FECHA.txt"
 fecha_datos = archivo_fecha.read_text(encoding="utf-8").strip() if archivo_fecha.exists() else "sin fecha"
 
 # ---------------------------------------------------------------------------
-# Controles (barra lateral)
+# Encabezado
 # ---------------------------------------------------------------------------
-st.sidebar.header("Arma tu incursión")
+st.markdown(f"""
+<div class="cabecera">
+  <div class="titulo">{icono("swords")}<h1>DPS Raid Planner</h1></div>
+  <div class="cabecera-derecha">
+    <p class="descripcion">Para grupos pequeños de jugadores que quieren ganar incursiones con la menor
+    cantidad de personas. Criterio: más daño por segundo sin caer demasiado rápido.</p>
+    <a class="boton-degradado" href="#datos">Datos y limitaciones ↓</a>
+  </div>
+</div>
+<p class="pregunta">¿Qué Pokémon llevar a la incursión y cuántos jugadores hacen falta?</p>
+""", unsafe_allow_html=True)
 
-origen = st.sidebar.radio("¿Qué jefe?", ["Jefes actuales (según PoGoAPI)", "Cualquier Pokémon"])
-if origen.startswith("Jefes actuales") and datos["jefes_actuales"]:
-    opciones = {f"{j['nombre']} · {j['nivel']}": j for j in datos["jefes_actuales"]}
-    elegido = opciones[st.sidebar.selectbox("Jefe de incursión", list(opciones))]
-    nombre_jefe = elegido["nombre"]
-    nivel_sugerido = elegido["nivel"]
-else:
-    nombres = sorted(datos["pokemon"]["nombre"])
-    nombre_jefe = st.sidebar.selectbox("Jefe de incursión", nombres,
-                                       index=nombres.index("Heatran") if "Heatran" in nombres else 0)
-    nivel_sugerido = "5 estrellas (legendaria)"
+col_controles, col_recomendacion, col_resultados = st.columns([1, 1, 1.75], gap="medium")
 
-niveles = list(dps.NIVELES_INCURSION)
-nivel_incursion = st.sidebar.selectbox("Nivel de la incursión", niveles,
-                                       index=niveles.index(nivel_sugerido))
-clima_es = st.sidebar.selectbox("Clima", list(dps.CLIMAS))
-nivel_atacantes = st.sidebar.select_slider("Nivel de tus atacantes",
-                                           options=[20, 25, 30, 35, 40, 45, 50, 51], value=40)
-jugadores = st.sidebar.slider("Jugadores en la incursión", 1, 20, 4)
-criterio = st.sidebar.radio(
-    "Ordenar contadores por",
-    ["Equilibrio", "DPS", "TDO"],
-    help="DPS = rapidez. TDO = aguante. Equilibrio = (DPS³ × TDO)^¼, da más peso a la rapidez.",
-)
-oscuros = st.sidebar.checkbox("Incluir Pokémon oscuros", value=True)
-elite = st.sidebar.checkbox("Incluir ataques élite / legado", value=False)
+# ---------------------------------------------------------------------------
+# Columna 1: controles
+# ---------------------------------------------------------------------------
+with col_controles:
+    with st.container(border=True, key="tarjeta_controles"):
+        encabezado("tune", "Arma tu incursión")
+
+        with st.container(key="selector_rosa"):
+            # Primero los jefes actuales (con ⭐), después cualquier Pokémon
+            opciones_jefe = {}
+            for j in datos["jefes_actuales"]:
+                opciones_jefe[f"⭐ {j['nombre']} · {j['nivel']}"] = (j["nombre"], j["nivel"])
+            for nombre in sorted(datos["pokemon"]["nombre"]):
+                opciones_jefe[nombre] = (nombre, "5 estrellas (legendaria)")
+            lista_jefes = list(opciones_jefe)
+            inicio = next((i for i, j in enumerate(datos["jefes_actuales"]) if "5 estrellas" in j["nivel"]),
+                          lista_jefes.index("Heatran") if "Heatran" in lista_jefes else 0)
+            nombre_jefe, nivel_sugerido = opciones_jefe[
+                st.selectbox(":material/skull: Elige al jefe de incursión", lista_jefes, index=inicio,
+                             help="⭐ = jefes actuales según PoGoAPI. También puedes escribir cualquier Pokémon.")
+            ]
+
+            niveles = list(dps.NIVELES_INCURSION)
+            nivel_incursion = st.selectbox(":material/star: Nivel de la incursión", niveles,
+                                           index=niveles.index(nivel_sugerido))
+            clima_es = st.selectbox(":material/partly_cloudy_day: Clima", list(dps.CLIMAS))
+
+        st.divider()
+        with st.container(key="selector_azul"):
+            jugadores = st.selectbox(":material/person: Número de jugadores", list(range(1, 21)), index=3)
+            nivel_atacantes = st.selectbox(":material/speed: Nivel de tus Pokémon",
+                                           [20, 25, 30, 35, 40, 45, 50, 51], index=4)
+
+        st.divider()
+        criterio = st.radio(
+            "Ordenar por:",
+            ["Equilibrio", "DPS", "TDO"],
+            help="DPS = rapidez. TDO = aguante. Equilibrio = (DPS³ × TDO)^¼, da más peso a la rapidez.",
+        )
+
+        st.divider()
+        oscuros = st.checkbox("Incluir Pokémon oscuros", value=True)
+        elite = st.checkbox("Incluir ataques Élite/Legado", value=False)
 
 # ---------------------------------------------------------------------------
 # Cálculo
@@ -83,49 +141,112 @@ jefe = dps.buscar_pokemon(nombre_jefe, datos)
 tipos_jefe = " / ".join(dps.TIPOS_ES.get(t, t) for t in jefe["type"])
 texto_clima = "sin clima que potencie" if dps.CLIMAS[clima_es] is None else f"clima {clima_es.lower()}"
 texto_jugadores = "1 jugador" if jugadores == 1 else f"{jugadores} jugadores"
+equipo = top.head(dps.POKEMON_POR_EQUIPO)
 
 # ---------------------------------------------------------------------------
-# Pregunta y recomendación (lo primero que se ve)
+# Columna 2: recomendación y números clave
 # ---------------------------------------------------------------------------
-st.title("¿Qué Pokémon llevar a la incursión y cuántos jugadores hacen falta?")
-st.caption("Para grupos pequeños de jugadores que quieren ganar incursiones con la menor "
-           "cantidad de personas. Criterio: más daño por segundo sin caer demasiado rápido.")
+with col_recomendacion:
+    with st.container(border=True, key="tarjeta_recomendacion"):
+        encabezado("lightbulb", "Recomendación")
+        minimos = plan["jugadores_minimos"]
+        st.markdown(f"""
+<p class="recomendacion">Contra <b>{escape(nombre_jefe)}</b> ({tipos_jefe}, {nivel_incursion},
+{texto_clima}), lleven <b class="rosa">{escape(mejor['Atacante'])}</b> con
+<b>{escape(mejor['Ataque rápido'])}</b> y <b>{escape(mejor['Ataque cargado'])}</b>.
+Con un equipo de los 6 mejores a nivel {nivel_atacantes}, hacen falta al menos
+<b class="rosa">{minimos} jugador{'es' if minimos != 1 else ''}</b>.</p>
+""", unsafe_allow_html=True)
 
-st.success(
-    f"**Recomendación:** contra **{nombre_jefe}** ({tipos_jefe}, {nivel_incursion}, "
-    f"{texto_clima}), lleven **{mejor['Atacante']}** con **{mejor['Ataque rápido']}** y "
-    f"**{mejor['Ataque cargado']}**. Con un equipo de los 6 mejores a nivel {nivel_atacantes}, "
-    f"hacen falta al menos **{plan['jugadores_minimos']} jugadores**."
-)
+        if not plan["alcanza"]:
+            st.markdown(f'<p class="aviso">{icono("warning")} Con {texto_jugadores} no alcanza el tiempo. '
+                        f'Necesitan {minimos} o subir de nivel a sus Pokémon.</p>', unsafe_allow_html=True)
 
-c1, c2, c3, c4 = st.columns(4)
-c1.metric("Jugadores mínimos", plan["jugadores_minimos"])
-c2.metric(f"Tiempo para ganar con {texto_jugadores}", f"{plan['tiempo_para_ganar']:.0f} s",
-          delta=f"límite {plan['tiempo_limite']} s",
-          delta_color="normal" if plan["alcanza"] else "inverse")
-c3.metric("DPS del mejor contador", f"{mejor['DPS']:.1f}")
-c4.metric("Vida del jefe", f"{plan['vida_jefe']:,}")
-
-if not plan["alcanza"]:
-    st.warning(f"Con {texto_jugadores} no alcanza el tiempo. Necesitan "
-               f"{plan['jugadores_minimos']} o subir de nivel a sus atacantes.")
+        st.markdown(f"""
+<hr class="separador">
+<div class="numeros">
+  <div class="numero"><span class="valor">{minimos}</span><span class="etiqueta">Mínimo de jugadores</span></div>
+  <div class="numero"><span class="valor">{plan['tiempo_para_ganar']:.0f} s</span>
+    <span class="etiqueta">Tiempo estimado para ganar con {texto_jugadores}
+    <small>(límite {plan['tiempo_limite']} s)</small></span></div>
+  <div class="numero"><span class="valor">{mejor['DPS']:.1f}</span><span class="etiqueta">DPS del mejor contador</span></div>
+  <div class="numero"><span class="valor">{plan['vida_jefe']:,}</span><span class="etiqueta">Vida del jefe</span></div>
+</div>
+""", unsafe_allow_html=True)
 
 # ---------------------------------------------------------------------------
-# Visualización
+# Columna 3: gráfica, mejores contadores y tabla
 # ---------------------------------------------------------------------------
-st.subheader("Rapidez contra aguante de los mejores contadores")
-st.caption("Arriba a la derecha están los ideales: pegan rápido (DPS) y aguantan (TDO). "
-           "Los 6 marcados forman el equipo recomendado.")
-grafica = top.copy()
-grafica["Grupo"] = ["Equipo recomendado"] * min(6, len(grafica)) + ["Otros"] * max(0, len(grafica) - 6)
-st.scatter_chart(grafica, x="DPS", y="TDO", color="Grupo", size=120)
+with col_resultados:
+    with st.container(border=True, key="tarjeta_grafica"):
+        st.markdown(f"""
+<div class="titulo-grafica">{icono("groups")}<div>
+  <h3>Rapidez contra aguante de los mejores contadores</h3>
+  <p>Arriba a la derecha están los ideales: pegan rápido (DPS) y aguantan (TDO).
+  Los 6 de color forman el equipo recomendado.</p>
+</div></div>
+""", unsafe_allow_html=True)
 
-st.subheader("Los 20 mejores contadores")
-st.dataframe(
-    top[["Atacante", "Tipos", "Ataque rápido", "Ataque cargado", "Élite", "DPS", "TDO", "Equilibrio"]]
-    .round(1),
-    width="stretch", hide_index=True,
-)
+        grafica = top[["Atacante", "Ataque rápido", "Ataque cargado", "DPS", "TDO"]].copy()
+        grafica["DPS"] = grafica["DPS"].round(1)
+        grafica["TDO"] = grafica["TDO"].round(0)
+        grafica["Color"] = (COLORES_EQUIPO[:len(equipo)] + [COLOR_OTROS] * len(grafica))[:len(grafica)]
+        grafica["Tamaño"] = [260] * len(equipo) + [110] * (len(grafica) - len(equipo))
+        puntos = (
+            alt.Chart(grafica.iloc[::-1])  # el equipo se dibuja encima
+            .mark_circle(opacity=1)
+            .encode(
+                x=alt.X("DPS:Q", scale=alt.Scale(zero=False, nice=True)),
+                y=alt.Y("TDO:Q", scale=alt.Scale(zero=False, nice=True)),
+                color=alt.Color("Color:N", scale=None),
+                size=alt.Size("Tamaño:Q", scale=None),
+                tooltip=["Atacante", "Ataque rápido", "Ataque cargado", "DPS", "TDO"],
+            )
+            .properties(height=260)
+            .configure(background="transparent", font="Outfit")
+            .configure_view(stroke=None)
+            .configure_axis(gridColor="#2E3672", domainColor="#3A427F", tickColor="#3A427F",
+                            labelColor="#9AA0D0", titleColor="#C7CBEA", labelFontSize=12, titleFontSize=13)
+        )
+        st.altair_chart(puntos, theme=None, width="stretch")
+
+    encabezado("emoji_events", "Top mejores contadores")
+    tarjetas = ""
+    for i, (_, fila) in enumerate(equipo.iterrows()):
+        tipos = fila["Tipos"].split(" / ")
+        c1 = COLOR_TIPO.get(tipos[0], COLOR_OTROS)
+        c2 = COLOR_TIPO.get(tipos[-1], c1)
+        tarjetas += f"""
+<div class="contador">
+  <div class="circulo" style="background: linear-gradient(135deg, {c1}, {c2}); border-color: {COLORES_EQUIPO[i]};">
+    <span class="lugar">#{i + 1}</span><span class="dps">{fila['DPS']:.1f}</span><span class="mini">DPS</span>
+  </div>
+  <span class="nombre">{escape(fila['Atacante'])}</span>
+  <span class="ataques">{escape(fila['Ataque rápido'])} · {escape(fila['Ataque cargado'])}</span>
+</div>"""
+    st.markdown(f'<div class="contadores">{tarjetas}</div>', unsafe_allow_html=True)
+
+    filas = ""
+    for i, (_, f) in enumerate(top.iterrows()):
+        estrella = " ★" if f["Élite"] else ""
+        filas += (f"<tr><td>{i + 1}</td><td><b>{escape(f['Atacante'])}</b></td><td>{escape(f['Tipos'])}</td>"
+                  f"<td>{escape(f['Ataque rápido'])}</td><td>{escape(f['Ataque cargado'])}{estrella}</td>"
+                  f"<td>{f['DPS']:.1f}</td><td>{f['TDO']:.0f}</td><td>{f['Equilibrio']:.1f}</td></tr>")
+    st.markdown(f"""
+<div class="tabla">
+<table>
+<thead><tr><th>#</th><th>Atacante</th><th>Tipos</th><th>Ataque rápido</th><th>Ataque cargado</th>
+<th>DPS</th><th>TDO</th><th>Equilibrio</th></tr></thead>
+<tbody>{filas}</tbody>
+</table>
+</div>
+<p class="nota-tabla">Los 20 mejores contadores. ★ = ataque élite o legado.</p>
+""", unsafe_allow_html=True)
+
+# ---------------------------------------------------------------------------
+# Cómo se calcula, datos y limitaciones
+# ---------------------------------------------------------------------------
+st.markdown('<div id="datos"></div>', unsafe_allow_html=True)
 
 with st.expander("¿Cómo se calcula?"):
     st.markdown(f"""
@@ -141,11 +262,11 @@ with st.expander("¿Cómo se calcula?"):
 - Atacantes con valores individuales perfectos (15/15/15).
 """)
 
-# ---------------------------------------------------------------------------
-# Datos, fecha y límites
-# ---------------------------------------------------------------------------
-st.subheader("Datos: fuente, fecha y límites")
-st.markdown(f"""
+col_datos, col_limites = st.columns(2, gap="medium")
+with col_datos:
+    with st.container(border=True, key="tarjeta_datos"):
+        encabezado("database", "Datos: fuente, fecha y límites")
+        st.markdown(f"""
 - **Estadísticas, ataques, tipos, clima y jefes:** [PoGoAPI](https://pogoapi.net), datos de la
   comunidad obtenidos del juego. Descargados el **{fecha_datos}**.
 - **Vida, multiplicador y tiempo de cada nivel de incursión:** Bulbapedia, *Raid Battle (GO)*.
@@ -155,8 +276,10 @@ st.markdown(f"""
   Esta app es un proyecto escolar sin fines de lucro.
 """)
 
-st.subheader("Limitaciones y cómo podrían cambiar la recomendación")
-st.markdown(f"""
+with col_limites:
+    with st.container(border=True, key="tarjeta_limites"):
+        encabezado("report", "Limitaciones")
+        st.markdown(f"""
 - **No esquivamos ni consideramos el tiempo de animación al entrar.** En la práctica se pierde algo
   de tiempo, así que el número real de jugadores podría ser **uno más** que los {plan['jugadores_minimos']} estimados.
 - **Los ataques del jefe son aleatorios** y aquí se promedian. Si al jefe le toca un ataque muy eficaz contra
@@ -169,5 +292,5 @@ st.markdown(f"""
   Las Megas aumentan el daño de todo el grupo, así que podrían bajar los jugadores necesarios.
 """)
 
-st.divider()
-st.caption("Equipo: " + " · ".join(INTEGRANTES) + " · Big Data · Universidad Marista de Mérida")
+st.markdown('<p class="pie">Equipo: ' + " · ".join(INTEGRANTES) +
+            " · Big Data · Universidad Marista de Mérida</p>", unsafe_allow_html=True)
