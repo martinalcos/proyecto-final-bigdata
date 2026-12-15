@@ -201,7 +201,8 @@ st.markdown(f"""
 </div>
 """, unsafe_allow_html=True)
 
-col_controles, col_recomendacion, col_resultados = st.columns([1, 1, 1.75], gap="medium")
+# Fila 1: tres tarjetas del mismo ancho y la misma altura (controles, recomendación y tipos)
+col_controles, col_recomendacion, col_tipos = st.columns(3, gap="medium")
 
 # ---------------------------------------------------------------------------
 # Columna 1: controles
@@ -265,19 +266,22 @@ with col_controles:
 
         st.divider()
         with st.container(key="selector_azul"):
-            jugadores = st.selectbox(":material/person: Número de jugadores", list(range(1, 21)), index=3, key="f_jugadores")
-            nivel_atacantes = st.selectbox(":material/speed: Nivel de tus Pokémon",
-                                           [20, 25, 30, 35, 40, 45, 50, 51], index=4, key="f_nivel")
+            # Valores cortos: van lado a lado para que la tarjeta no crezca de más
+            c_jug, c_niv = st.columns(2, gap="small")
+            with c_jug:
+                jugadores = st.selectbox(":material/person: Jugadores", list(range(1, 21)), index=3, key="f_jugadores")
+            with c_niv:
+                nivel_atacantes = st.selectbox(":material/speed: Nivel Pokémon",
+                                               [20, 25, 30, 35, 40, 45, 50, 51], index=4, key="f_nivel")
 
         st.divider()
         criterio = st.radio(
             "Ordenar por:",
             ["Equilibrio", "DPS", "TDO"],
             key="f_criterio",
+            horizontal=True,
             help="DPS = rapidez. TDO = aguante. Equilibrio = (DPS³ × TDO)^¼, da más peso a la rapidez.",
         )
-
-        st.divider()
         oscuros = st.checkbox("Incluir Pokémon oscuros", value=True, key="f_oscuros")
         elite = st.checkbox("Incluir ataques Élite/Legado", value=False, key="f_elite")
         megas = st.checkbox("Incluir Megaevoluciones (1 por jugador)", value=True, key="f_megas",
@@ -339,7 +343,10 @@ Con un equipo de los 6 mejores a nivel {nivel_atacantes}, hacen falta al menos
 </div>
 """, unsafe_allow_html=True)
 
-    # Tipos de ataque que funcionan (y los que hay que evitar) contra el jefe
+# ---------------------------------------------------------------------------
+# Columna 3: tipos de ataque que funcionan (y los que hay que evitar) contra el jefe
+# ---------------------------------------------------------------------------
+with col_tipos:
     with st.container(border=True, key="tarjeta_tipos"):
         encabezado("target", "Tipos que funcionan")
         tipos = dps.tipos_contra_jefe(nombre_jefe, dps.CLIMAS[clima_es], datos)
@@ -368,48 +375,18 @@ Con un equipo de los 6 mejores a nivel {nivel_atacantes}, hacen falta al menos
                         unsafe_allow_html=True)
 
 # ---------------------------------------------------------------------------
-# Columna 3: gráfica, mejores contadores y tabla
+# Fila 2: equipo recomendado (6 mejores) junto a la gráfica; abajo la tabla completa
 # ---------------------------------------------------------------------------
-with col_resultados:
-    with st.container(border=True, key="tarjeta_grafica"):
-        st.markdown(f"""
-<div class="titulo-grafica">{icono("scatter_plot")}<div>
-  <h3>Rapidez contra aguante de los mejores contadores</h3>
-  <p>Arriba a la derecha están los ideales: pegan rápido (DPS) y aguantan (TDO).
-  Los 6 de color forman el equipo recomendado.</p>
-</div></div>
-""", unsafe_allow_html=True)
-
-        grafica = top[["Atacante", "Ataque rápido", "Ataque cargado", "DPS", "TDO"]].copy()
-        grafica["DPS"] = grafica["DPS"].round(1)
-        grafica["TDO"] = grafica["TDO"].round(0)
-        grafica["Color"] = (COLORES_EQUIPO[:len(equipo)] + [COLOR_OTROS] * len(grafica))[:len(grafica)]
-        grafica["Tamaño"] = [260] * len(equipo) + [110] * (len(grafica) - len(equipo))
-        puntos = (
-            alt.Chart(grafica.iloc[::-1])  # el equipo se dibuja encima
-            .mark_circle(opacity=1)
-            .encode(
-                x=alt.X("DPS:Q", scale=alt.Scale(zero=False, nice=True)),
-                y=alt.Y("TDO:Q", scale=alt.Scale(zero=False, nice=True)),
-                color=alt.Color("Color:N", scale=None),
-                size=alt.Size("Tamaño:Q", scale=None),
-                tooltip=["Atacante", "Ataque rápido", "Ataque cargado", "DPS", "TDO"],
-            )
-            .properties(height=260)
-            .configure(background="transparent", font="Outfit")
-            .configure_view(stroke=None)
-            .configure_axis(gridColor="#2E3672", domainColor="#3A427F", tickColor="#3A427F",
-                            labelColor="#9AA0D0", titleColor="#C7CBEA", labelFontSize=12, titleFontSize=13)
-        )
-        st.altair_chart(puntos, theme=None, width="stretch")
-
-    encabezado("emoji_events", "Top mejores contadores")
-    tarjetas = ""
-    for i, (_, fila) in enumerate(equipo.iterrows()):
-        tipos = fila["Tipos"].split(" / ")
-        c1 = COLOR_TIPO.get(tipos[0], COLOR_OTROS)
-        c2 = COLOR_TIPO.get(tipos[-1], c1)
-        tarjetas += f"""
+with st.container(border=True, key="tarjeta_contadores"):
+    encabezado("emoji_events", "Equipo recomendado")
+    c_podio, c_grafica = st.columns(2, gap="large")
+    with c_podio:
+        tarjetas = ""
+        for i, (_, fila) in enumerate(equipo.iterrows()):
+            tipos = fila["Tipos"].split(" / ")
+            c1 = COLOR_TIPO.get(tipos[0], COLOR_OTROS)
+            c2 = COLOR_TIPO.get(tipos[-1], c1)
+            tarjetas += f"""
 <div class="contador">
   <div class="circulo" style="background: linear-gradient(135deg, {c1}, {c2}); border-color: {COLORES_EQUIPO[i]};">
     <span class="lugar">#{i + 1}</span><span class="dps">{fila['DPS']:.1f}</span><span class="mini">DPS</span>
@@ -417,8 +394,42 @@ with col_resultados:
   <span class="nombre">{nombre_html(fila['Atacante'])}</span>
   <span class="ataques">{escape(fila['Ataque rápido'])} · {escape(fila['Ataque cargado'])}</span>
 </div>"""
-    st.markdown(f'<div class="contadores">{tarjetas}</div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="contadores podio">{tarjetas}</div>', unsafe_allow_html=True)
+    with c_grafica:
+        with st.container(key="panel_grafica"):
+            st.markdown(f"""
+<div class="titulo-grafica">{icono("scatter_plot")}<div>
+  <h3>Rapidez contra aguante</h3>
+  <p>Arriba a la derecha están los ideales: pegan rápido (DPS) y aguantan (TDO).
+  Los 6 de color forman el equipo recomendado.</p>
+</div></div>
+""", unsafe_allow_html=True)
+            grafica = top[["Atacante", "Ataque rápido", "Ataque cargado", "DPS", "TDO"]].copy()
+            grafica["DPS"] = grafica["DPS"].round(1)
+            grafica["TDO"] = grafica["TDO"].round(0)
+            grafica["Color"] = (COLORES_EQUIPO[:len(equipo)] + [COLOR_OTROS] * len(grafica))[:len(grafica)]
+            grafica["Tamaño"] = [260] * len(equipo) + [110] * (len(grafica) - len(equipo))
+            puntos = (
+                alt.Chart(grafica.iloc[::-1])  # el equipo se dibuja encima
+                .mark_circle(opacity=1)
+                .encode(
+                    x=alt.X("DPS:Q", scale=alt.Scale(zero=False, nice=True)),
+                    y=alt.Y("TDO:Q", scale=alt.Scale(zero=False, nice=True)),
+                    color=alt.Color("Color:N", scale=None),
+                    size=alt.Size("Tamaño:Q", scale=None),
+                    tooltip=["Atacante", "Ataque rápido", "Ataque cargado", "DPS", "TDO"],
+                )
+                .properties(height=300)
+                .configure(background="transparent", font="Outfit")
+                .configure_view(stroke=None)
+                .configure_axis(gridColor="#2E3672", domainColor="#3A427F", tickColor="#3A427F",
+                                labelColor="#9AA0D0", titleColor="#C7CBEA", labelFontSize=12, titleFontSize=13)
+            )
+            st.altair_chart(puntos, theme=None, width="stretch")
 
+# Tabla de los 20 mejores, a todo lo ancho para que respire
+with st.container(border=True, key="tarjeta_tabla"):
+    encabezado("format_list_numbered", "Los 20 mejores contadores")
     filas = ""
     for i, (_, f) in enumerate(top.iterrows()):
         estrella = " ★" if f["Élite"] else ""
@@ -426,14 +437,14 @@ with col_resultados:
                   f"<td>{escape(f['Ataque rápido'])}</td><td>{escape(f['Ataque cargado'])}{estrella}</td>"
                   f"<td>{f['DPS']:.1f}</td><td>{f['TDO']:.0f}</td><td>{f['Equilibrio']:.1f}</td></tr>")
     st.markdown(f"""
-<div class="tabla">
+<div class="tabla tabla-top">
 <table>
 <thead><tr><th>#</th><th>Atacante</th><th>Tipos</th><th>Ataque rápido</th><th>Ataque cargado</th>
 <th>DPS</th><th>TDO</th><th>Equilibrio</th></tr></thead>
 <tbody>{filas}</tbody>
 </table>
 </div>
-<p class="nota-tabla">Los 20 mejores contadores. ★ = ataque élite o legado.</p>
+<p class="nota-tabla">Ordenados por «{criterio}». ★ = ataque élite o legado.</p>
 """, unsafe_allow_html=True)
 
 # ---------------------------------------------------------------------------
@@ -525,7 +536,7 @@ with st.container(border=True, key="tarjeta_equipo"):
                           f"<td>{f['DPS']:.1f}</td><td>{f['TDO']:.0f}</td></tr>")
             st.markdown(f"""
 <p class="subtitulo-tipos">Orden de batalla (el #1 entra primero), según «{criterio}»:</p>
-<div class="tabla"><table>
+<div class="tabla tabla-equipo"><table>
 <thead><tr><th>#</th><th>Pokémon</th><th>Nivel</th><th>Ataque rápido</th><th>Ataque cargado</th><th>DPS</th><th>TDO</th></tr></thead>
 <tbody>{filas}</tbody></table></div>
 """, unsafe_allow_html=True)
