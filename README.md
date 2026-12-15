@@ -27,6 +27,7 @@ streamlit run app.py                  # abre la app en http://localhost:8501
 |---|---|
 | `app.py` | La página: controles, recomendación, gráfica, tabla, fuentes y limitaciones |
 | `dps.py` | Todas las fórmulas: daño, DPS, TDO y jugadores mínimos |
+| `incursiones.py` | Consulta las incursiones vigentes (Pokebase, o Serebii si falla) |
 | `consultas/descargar_datos.py` | Descarga los datos de PoGoAPI a `data/` |
 | `consultas/verificar_cifras.py` | Imprime las cifras de un jefe para comprobarlas |
 | `data/` | Los JSON descargados y la fecha de descarga |
@@ -43,7 +44,10 @@ Las dos revisan el trabajo de la otra para poder explicar todo en la defensa.
 
 ## Fuentes
 
-- PoGoAPI (https://pogoapi.net): estadísticas, ataques, tipos, clima, jefes. Fecha en `data/FECHA.txt`.
+- PoGoAPI (https://pogoapi.net): estadísticas, ataques, tipos, clima. Fecha en `data/FECHA.txt`.
+- Pokebase (https://pokebase.app/pokemon-go/raids) y, de respaldo, Serebii
+  (https://www.serebii.net/pokemongo/raidbattles.shtml): incursiones vigentes. La app las consulta cada
+  6 horas y guarda la última lista en `data/jefes_vigentes.json` por si no hay internet.
 - Bulbapedia, *Raid Battle (GO)*: vida, multiplicador y tiempo de cada nivel de incursión.
 - Pokémon GO Hub (https://db.pokemongohub.net): referencia para comparar resultados.
 Melissa conectada

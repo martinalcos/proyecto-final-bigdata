@@ -1,0 +1,117 @@
+{
+  "jefes": [
+    {
+      "nombre": "Cobalion",
+      "nivel": "5 estrellas (legendaria)",
+      "oscuro": false
+    },
+    {
+      "nombre": "Heatran",
+      "nivel": "5 estrellas (legendaria)",
+      "oscuro": false
+    },
+    {
+      "nombre": "Latias",
+      "nivel": "5 estrellas (legendaria)",
+      "oscuro": false
+    },
+    {
+      "nombre": "Latios",
+      "nivel": "5 estrellas (legendaria)",
+      "oscuro": false
+    },
+    {
+      "nombre": "Regidrago",
+      "nivel": "5 estrellas (legendaria)",
+      "oscuro": false
+    },
+    {
+      "nombre": "Regieleki",
+      "nivel": "5 estrellas (legendaria)",
+      "oscuro": false
+    },
+    {
+      "nombre": "Terrakion",
+      "nivel": "5 estrellas (legendaria)",
+      "oscuro": false
+    },
+    {
+      "nombre": "Virizion",
+      "nivel": "5 estrellas (legendaria)",
+      "oscuro": false
+    },
+    {
+      "nombre": "Gengar",
+      "nivel": "Mega",
+      "oscuro": false
+    },
+    {
+      "nombre": "Dialga",
+      "nivel": "5 estrellas (legendaria)",
+      "oscuro": true
+    },
+    {
+      "nombre": "Garchomp",
+      "nivel": "3 estrellas",
+      "oscuro": false
+    },
+    {
+      "nombre": "Raichu",
+      "nivel": "3 estrellas",
+      "oscuro": false
+    },
+    {
+      "nombre": "Rillaboom",
+      "nivel": "3 estrellas",
+      "oscuro": false
+    },
+    {
+      "nombre": "Lapras",
+      "nivel": "3 estrellas",
+      "oscuro": true
+    },
+    {
+      "nombre": "Onix",
+      "nivel": "3 estrellas",
+      "oscuro": true
+    },
+    {
+      "nombre": "Stantler",
+      "nivel": "3 estrellas",
+      "oscuro": true
+    },
+    {
+      "nombre": "Bagon",
+      "nivel": "1 estrella",
+      "oscuro": false
+    },
+    {
+      "nombre": "Frigibax",
+      "nivel": "1 estrella",
+      "oscuro": false
+    },
+    {
+      "nombre": "Litten",
+      "nivel": "1 estrella",
+      "oscuro": false
+    },
+    {
+      "nombre": "Cacnea",
+      "nivel": "1 estrella",
+      "oscuro": true
+    },
+    {
+      "nombre": "Dratini",
+      "nivel": "1 estrella",
+      "oscuro": true
+    },
+    {
+      "nombre": "Inkay",
+      "nivel": "1 estrella",
+      "oscuro": true
+    }
+  ],
+  "fuente": "Pokebase",
+  "url": "https://pokebase.app/pokemon-go/raids",
+  "fecha": "2026-12-14"
+}

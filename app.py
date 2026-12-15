@@ -16,6 +16,7 @@ import pandas as pd
 import streamlit as st
 
 import dps
+import incursiones
 
 # ✏️ Cambien esto por sus nombres completos
 INTEGRANTES = ["Martin Alcocer", "Melissa Díaz"]
@@ -87,6 +88,12 @@ def cargar():
     return dps.cargar_datos()
 
 
+@st.cache_data(ttl=6 * 60 * 60, show_spinner="Buscando las incursiones vigentes…")
+def cargar_vigentes():
+    """Jefes de incursión de hoy (Pokebase, o Serebii si falla). Se vuelve a consultar cada 6 horas."""
+    return incursiones.jefes_vigentes(frozenset(cargar()["pokemon"]["nombre"]))
+
+
 @st.cache_data
 def calcular(jefe, nivel_incursion, clima, nivel, oscuros, elite):
     return dps.simular(jefe, nivel_incursion, clima, nivel, cargar(), oscuros, elite)
@@ -125,14 +132,27 @@ with col_controles:
         encabezado("tune", "Arma tu incursión")
 
         with st.container(key="selector_rosa"):
-            # Primero los jefes actuales (con ⭐), después cualquier Pokémon
+            # Primero las incursiones vigentes (con ⭐), después cualquier Pokémon.
+            # Si no se pudo consultar ninguna fuente, se usa la lista de PoGoAPI.
+            vigentes = cargar_vigentes()
+            if vigentes:
+                jefes_hoy = vigentes["jefes"]
+                ayuda_jefe = (f"⭐ = incursiones vigentes según {vigentes['fuente']} "
+                              f"(consultado el {vigentes['fecha']}). También puedes escribir cualquier Pokémon.")
+            else:
+                jefes_hoy = [dict(j, oscuro=False) for j in datos["jefes_actuales"]]
+                ayuda_jefe = "⭐ = jefes según PoGoAPI (puede estar atrasado). También puedes escribir cualquier Pokémon."
+            orden_niveles = list(dps.NIVELES_INCURSION)[::-1]  # de la más difícil a la más fácil
+            jefes_hoy = sorted(jefes_hoy, key=lambda j: (orden_niveles.index(j["nivel"]), j["oscuro"], j["nombre"]))
+
             opciones_jefe = {}
-            for j in datos["jefes_actuales"]:
-                opciones_jefe[f"⭐ {j['nombre']} · {j['nivel']}"] = (j["nombre"], j["nivel"])
+            for j in jefes_hoy:
+                oscuro = " oscuro" if j["oscuro"] else ""
+                opciones_jefe[f"⭐ {j['nombre']}{oscuro} · {j['nivel']}"] = (j["nombre"], j["nivel"])
             for nombre in sorted(datos["pokemon"]["nombre"]):
                 opciones_jefe[nombre] = (nombre, "5 estrellas (legendaria)")
             lista_jefes = list(opciones_jefe)
-            inicio = next((i for i, j in enumerate(datos["jefes_actuales"]) if "5 estrellas" in j["nivel"]),
+            inicio = next((i for i, j in enumerate(jefes_hoy) if "5 estrellas" in j["nivel"]),
                           lista_jefes.index("Heatran") if "Heatran" in lista_jefes else 0)
             st.session_state["filtros_iniciales"] = {
                 "f_jefe": lista_jefes[inicio], "f_clima": list(dps.CLIMAS)[0], "f_jugadores": 4,
@@ -140,7 +160,7 @@ with col_controles:
             }
             nombre_jefe, nivel_sugerido = opciones_jefe[
                 st.selectbox(":material/skull: Elige al jefe de incursión", lista_jefes, index=inicio, key="f_jefe",
-                             help="⭐ = jefes actuales según PoGoAPI. También puedes escribir cualquier Pokémon.")
+                             help=ayuda_jefe)
             ]
 
             niveles = list(dps.NIVELES_INCURSION)
@@ -205,7 +225,7 @@ Con un equipo de los 6 mejores a nivel {nivel_atacantes}, hacen falta al menos
 <hr class="separador">
 <div class="numeros">
   <div class="numero"><span class="valor">{minimos}</span><span class="etiqueta">Mínimo de jugadores</span></div>
-  <div class="numero"><span class="valor">{plan['tiempo_para_ganar']:.0f} s</span>
+  <div class="numero"><span class="valor">{plan['tiempo_para_ganar']:.0f}<span class="unidad">s</span></span>
     <span class="etiqueta">Tiempo estimado para ganar con {texto_jugadores}
     <small>(límite {plan['tiempo_limite']} s)</small></span></div>
   <div class="numero"><span class="valor">{mejor['DPS']:.1f}</span><span class="etiqueta">DPS del mejor contador</span></div>
@@ -385,7 +405,7 @@ with st.container(border=True, key="tarjeta_equipo"):
 {veredicto}
 <div class="numeros">
   <div class="numero"><span class="valor">{mi_plan['jugadores_minimos']}</span><span class="etiqueta">Jugadores mínimos con tu equipo</span></div>
-  <div class="numero"><span class="valor">{porcentaje:.0f} %</span><span class="etiqueta">del daño del equipo recomendado</span></div>
+  <div class="numero"><span class="valor">{porcentaje:.0f}<span class="unidad">%</span></span><span class="etiqueta">del daño del equipo recomendado</span></div>
 </div>
 """, unsafe_allow_html=True)
         if len(mi_equipo) < dps.POKEMON_POR_EQUIPO:
@@ -419,8 +439,10 @@ with col_datos:
     with st.container(border=True, key="tarjeta_datos"):
         encabezado("database", "Datos: fuente, fecha y límites")
         st.markdown(f"""
-- **Estadísticas, ataques, tipos, clima y jefes:** [PoGoAPI](https://pogoapi.net), datos de la
+- **Estadísticas, ataques, tipos y clima:** [PoGoAPI](https://pogoapi.net), datos de la
   comunidad obtenidos del juego. Descargados el **{fecha_datos}**.
+- **Incursiones vigentes (⭐ en el selector):** [Pokebase](https://pokebase.app/pokemon-go/raids); si no
+  responde, [Serebii](https://www.serebii.net/pokemongo/raidbattles.shtml). Se consultan cada 6 horas.
 - **Vida, multiplicador y tiempo de cada nivel de incursión:** Bulbapedia, *Raid Battle (GO)*.
 - **Comparación de resultados:** [base de datos de Pokémon GO Hub](https://db.pokemongohub.net)
   (tablas de mejores contadores).
@@ -439,7 +461,9 @@ with col_limites:
 - **Suponemos que todos llevan los 6 mejores a nivel {nivel_atacantes} y con valores perfectos.** Un grupo con
   Pokémon más débiles necesitará más jugadores: prueben el control de nivel.
 - **Los datos de PoGoAPI pueden ir atrasados** frente a la última actualización del juego (ataques
-  rebalanceados, jefes nuevos). Por eso se puede elegir cualquier Pokémon como jefe.
+  rebalanceados). Por eso se puede elegir cualquier Pokémon como jefe.
+- **Para las Megas y los jefes oscuros se usan las estadísticas del Pokémon normal**, y las fuentes de
+  incursiones vigentes a veces difieren entre sí por unas horas cuando cambia el evento.
 - **No incluimos Mega Evoluciones, Dinamax, bonos de amistad ni el estado “enfurecido” de los jefes oscuros.**
   Las Megas aumentan el daño de todo el grupo, así que podrían bajar los jugadores necesarios.
 """)
