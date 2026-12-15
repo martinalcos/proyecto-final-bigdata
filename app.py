@@ -99,6 +99,15 @@ def icono_mega():
     )
 
 
+def numero_html(nombre_icono, valor, unidad, etiqueta, detalle="", destacado=False):
+    """Cuadro con un dato: ícono, número grande, qué es y (opcional) una nota chica."""
+    clase = "numero destacado" if destacado else "numero"
+    unidad = f'<span class="unidad">{unidad}</span>' if unidad else ""
+    detalle = f'<small>{escape(detalle)}</small>' if detalle else ""
+    return (f'<div class="{clase}"><span class="valor">{valor}{unidad}</span>'
+            f'<span class="etiqueta">{icono(nombre_icono)}<span>{escape(etiqueta)}{detalle}</span></span></div>')
+
+
 def tipos_html(tipos):
     """«Fuego / Volador» -> cada tipo con su círculo de color e ícono, uno debajo del otro."""
     partes = []
@@ -304,12 +313,11 @@ Con un equipo de los 6 mejores a nivel {nivel_atacantes}, hacen falta al menos
         st.markdown(f"""
 <hr class="separador">
 <div class="numeros">
-  <div class="numero"><span class="valor">{minimos}</span><span class="etiqueta">Mínimo de jugadores</span></div>
-  <div class="numero"><span class="valor">{plan['tiempo_para_ganar']:.0f}<span class="unidad">s</span></span>
-    <span class="etiqueta">Tiempo estimado para ganar con {texto_jugadores}
-    <small>(límite {plan['tiempo_limite']} s)</small></span></div>
-  <div class="numero"><span class="valor">{mejor['DPS']:.1f}</span><span class="etiqueta">DPS del mejor contador</span></div>
-  <div class="numero"><span class="valor">{plan['vida_jefe']:,}</span><span class="etiqueta">Vida del jefe</span></div>
+  {numero_html("group", minimos, "", "Mínimo de jugadores", destacado=True)}
+  {numero_html("timer", f"{plan['tiempo_para_ganar']:.0f}", "s", "Tiempo para ganar",
+               f"con {texto_jugadores} · límite {plan['tiempo_limite']} s")}
+  {numero_html("bolt", f"{mejor['DPS']:.1f}", "", "DPS del mejor contador")}
+  {numero_html("favorite", f"{plan['vida_jefe']:,}", "", "Vida del jefe")}
 </div>
 """, unsafe_allow_html=True)
 
@@ -496,8 +504,8 @@ with st.container(border=True, key="tarjeta_equipo"):
             st.markdown(f"""
 {veredicto}
 <div class="numeros">
-  <div class="numero"><span class="valor">{mi_plan['jugadores_minimos']}</span><span class="etiqueta">Jugadores mínimos con tu equipo</span></div>
-  <div class="numero"><span class="valor">{porcentaje:.0f}<span class="unidad">%</span></span><span class="etiqueta">del daño del equipo recomendado</span></div>
+  {numero_html("group", mi_plan['jugadores_minimos'], "", "Jugadores mínimos con tu equipo", destacado=True)}
+  {numero_html("percent", f"{porcentaje:.0f}", "%", "Del daño del equipo recomendado")}
 </div>
 """, unsafe_allow_html=True)
         if len(mi_equipo) < dps.POKEMON_POR_EQUIPO:

@@ -81,23 +81,28 @@ hr, [data-testid="stDivider"] hr { border-color: #343C7A !important; }
 .stApp p.aviso { background: rgba(232, 51, 107, .15); border: 1px solid #E8336B; border-radius: 14px; padding: .6rem .8rem; color: #FFC2D4; }
 .aviso .material-symbols-rounded { font-size: 1.25em; vertical-align: -.22em; }
 .separador { border: none; border-top: 2px solid #343C7A; margin: 1.2rem 0 1.4rem; }
-.numeros { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+.numeros { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; }
+/* Mismo lenguaje que el resto: fondo translúcido, borde #343C7A, ícono gris azulado, número rosa */
 .numero {
+  container-type: inline-size;
   display: flex; flex-direction: column; align-items: flex-start; text-align: left;
-  background: rgba(255, 255, 255, .04); border: 1px solid #343C7A; border-radius: 16px;
-  padding: .9rem 1rem 1rem; position: relative; overflow: hidden;
+  background: rgba(255, 255, 255, .04); border: 1px solid #343C7A; border-radius: 18px;
+  padding: .8rem .95rem .9rem;
 }
-.numero::before {
-  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
-  background: linear-gradient(180deg, #FF3E7A, #B44FE0);
+.numero.destacado { border-color: #E8336B; background: rgba(232, 51, 107, .08); }
+.numero .etiqueta {
+  display: flex; align-items: flex-start; gap: .35em;
+  font-size: .9rem; color: #C7CBEA; line-height: 1.3;
 }
+.numero .etiqueta .material-symbols-rounded { font-size: 1.25em; color: #8E95C9; margin-top: -.05em; }
+.numero.destacado .etiqueta .material-symbols-rounded { color: #FF5C8D; }
+/* El número se ajusta al ancho del cuadro para que «15,000» nunca toque el borde */
 .numero .valor {
-  font-size: clamp(1.7rem, 2.8vw, 2.2rem); font-weight: 600; color: #FF5C8D;
-  line-height: 1.1; white-space: nowrap; font-variant-numeric: tabular-nums;
+  font-size: clamp(1.6rem, 23cqi, 2.4rem); font-weight: 600; color: #FF5C8D; margin-bottom: .4rem;
+  line-height: 1.05; white-space: nowrap; font-variant-numeric: tabular-nums; letter-spacing: -.5px;
 }
-.numero .unidad { font-size: .55em; font-weight: 500; color: #F28AAE; margin-left: .15em; }
-.numero .etiqueta { font-size: .9rem; color: #C7CBEA; margin-top: .35rem; line-height: 1.3; }
-.numero small { display: block; color: #8E95C9; font-size: .78rem; margin-top: .15rem; }
+.numero .unidad { font-size: .5em; font-weight: 500; color: #F28AAE; margin-left: .15em; }
+.numero small { display: block; color: #8E95C9; font-size: .78rem; margin-top: .2rem; line-height: 1.3; }
 
 /* ---------- Gráfica ---------- */
 .titulo-grafica { display: flex; gap: .8rem; align-items: flex-start; }
@@ -221,7 +226,7 @@ svg.icono-mega {
 
   .stApp p.recomendacion { font-size: 1.1rem !important; }
   .numero { padding: .75rem .8rem .8rem; }
-  .numero .etiqueta { font-size: .85rem; }
+  .numero .etiqueta { font-size: .84rem; }
 
   /* Mejores contadores: 3 por fila en vez de 6 encimados */
   .contadores { flex-wrap: wrap; justify-content: center; row-gap: 1rem; }
