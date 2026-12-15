@@ -64,12 +64,21 @@ def _clave(texto):
 
 
 def _emparejar(nombre_fuente, nombres_validos):
-    """'Shadow Dialga' -> 'Dialga', 'mega-gengar' -> 'Gengar', 'Alolan Marowak' -> 'Marowak (Alola)'."""
+    """'Shadow Dialga' -> 'Dialga', 'mega-gengar' -> 'Mega Gengar', 'Alolan Marowak' -> 'Marowak (Alola)'."""
     por_clave = {_clave(n): n for n in nombres_validos}
     partes = [FORMAS.get(p, p) for p in re.split(r"[\s\-()]+", nombre_fuente.lower()) if p]
     oscuro = bool(partes) and partes[0] == "shadow"
-    while partes and partes[0] in ("shadow", "mega", "primal"):
+    if oscuro:
         partes = partes[1:]
+    # Primero con 'Mega'/'Primal' (las Megas tienen sus propias estadísticas)
+    for intento in (partes, [p for p in partes if p not in ("mega", "primal")]):
+        encontrado = _buscar(intento, por_clave)
+        if encontrado:
+            return encontrado, oscuro
+    return None, oscuro
+
+
+def _buscar(partes, por_clave):
     # Probar 'marowak alola' y 'alola marowak', y luego quitar palabras del final
     # (p. ej. 'charizard x' -> 'charizard').
     for fin in range(len(partes), 0, -1):
@@ -77,12 +86,13 @@ def _emparejar(nombre_fuente, nombres_validos):
         for orden in (trozo, trozo[1:] + trozo[:1]):
             encontrado = por_clave.get(_clave("".join(orden)))
             if encontrado:
-                return encontrado, oscuro
+                return encontrado
             # Formas con apellido en PoGoAPI ('Darmanitan (Galarian_standard)')
-            parecidos = sorted((k for k in por_clave if k.startswith(_clave("".join(orden)))), key=lambda k: ("standard" not in k, len(k)))
+            parecidos = sorted((k for k in por_clave if k.startswith(_clave("".join(orden)))),
+                               key=lambda k: ("standard" not in k, len(k)))
             if len(trozo) > 1 and parecidos:
-                return por_clave[parecidos[0]], oscuro
-    return None, oscuro
+                return por_clave[parecidos[0]]
+    return None
 
 
 # ---------------------------------------------------------------------------

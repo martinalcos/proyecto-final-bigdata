@@ -56,6 +56,27 @@ def icono(nombre):
     return f'<span class="material-symbols-rounded">{nombre}</span>'
 
 
+# Íconos que distinguen a las Megas y a los oscuros (no se repiten con los de tipos)
+ICONO_MEGA = "genetics"
+ICONO_OSCURO = "contrast"
+
+
+def nombre_html(atacante):
+    """
+    Nombre del atacante para tablas y tarjetas:
+    - Mega:   ícono Mega + «Mega Mewtwo Y»
+    - Oscuro: «Moltres» y, en la línea de abajo, ícono + «Oscuro»
+    """
+    if atacante.endswith(dps.SUFIJO_OSCURO):
+        nombre = atacante[:-len(dps.SUFIJO_OSCURO)]
+        return (f'{escape(nombre)}<br><span class="etiqueta-oscuro">'
+                f'<span class="material-symbols-rounded">{ICONO_OSCURO}</span>Oscuro</span>')
+    if atacante.startswith(("Mega ", "Primal ")):
+        return (f'<span class="icono-mega material-symbols-rounded" title="Megaevolución">{ICONO_MEGA}</span>'
+                f'{escape(atacante)}')
+    return escape(atacante)
+
+
 def borrar_filtros():
     """Regresa todos los controles de «Arma tu incursión» a sus valores iniciales."""
     for clave in list(st.session_state):
@@ -95,8 +116,8 @@ def cargar_vigentes():
 
 
 @st.cache_data
-def calcular(jefe, nivel_incursion, clima, nivel, oscuros, elite):
-    return dps.simular(jefe, nivel_incursion, clima, nivel, cargar(), oscuros, elite)
+def calcular(jefe, nivel_incursion, clima, nivel, oscuros, elite, megas):
+    return dps.simular(jefe, nivel_incursion, clima, nivel, cargar(), oscuros, elite, megas)
 
 
 if not (dps.CARPETA_DATOS / "pokemon_stats.json").exists():
@@ -149,14 +170,14 @@ with col_controles:
             for j in jefes_hoy:
                 oscuro = " oscuro" if j["oscuro"] else ""
                 opciones_jefe[f"⭐ {j['nombre']}{oscuro} · {j['nivel']}"] = (j["nombre"], j["nivel"])
-            for nombre in sorted(datos["pokemon"]["nombre"]):
-                opciones_jefe[nombre] = (nombre, "5 estrellas (legendaria)")
+            for nombre, nivel_jefe in sorted(zip(datos["pokemon"]["nombre"], datos["pokemon"]["nivel_jefe"])):
+                opciones_jefe[nombre] = (nombre, nivel_jefe)
             lista_jefes = list(opciones_jefe)
             inicio = next((i for i, j in enumerate(jefes_hoy) if "5 estrellas" in j["nivel"]),
                           lista_jefes.index("Heatran") if "Heatran" in lista_jefes else 0)
             st.session_state["filtros_iniciales"] = {
                 "f_jefe": lista_jefes[inicio], "f_clima": list(dps.CLIMAS)[0], "f_jugadores": 4,
-                "f_nivel": 40, "f_criterio": "Equilibrio", "f_oscuros": True, "f_elite": False,
+                "f_nivel": 40, "f_criterio": "Equilibrio", "f_oscuros": True, "f_elite": False, "f_megas": True,
             }
             nombre_jefe, nivel_sugerido = opciones_jefe[
                 st.selectbox(":material/skull: Elige al jefe de incursión", lista_jefes, index=inicio, key="f_jefe",
@@ -185,6 +206,9 @@ with col_controles:
         st.divider()
         oscuros = st.checkbox("Incluir Pokémon oscuros", value=True, key="f_oscuros")
         elite = st.checkbox("Incluir ataques Élite/Legado", value=False, key="f_elite")
+        megas = st.checkbox("Incluir Megaevoluciones (1 por jugador)", value=True, key="f_megas",
+                            help="Cada jugador solo puede tener 1 Mega activa, así que el equipo lleva como "
+                                 "máximo 1. La Mega sube el daño de todo el grupo.")
 
         st.button("Borrar filtros", icon=":material/restart_alt:", on_click=borrar_filtros,
                   key="boton_borrar", width="stretch")
@@ -192,8 +216,9 @@ with col_controles:
 # ---------------------------------------------------------------------------
 # Cálculo
 # ---------------------------------------------------------------------------
-resultados = calcular(nombre_jefe, nivel_incursion, dps.CLIMAS[clima_es], nivel_atacantes, oscuros, elite)
-top = dps.mejores(resultados, criterio, 20)
+resultados = calcular(nombre_jefe, nivel_incursion, dps.CLIMAS[clima_es], nivel_atacantes, oscuros, elite, megas)
+# Equipo de 6 con máximo 1 Mega; `top` ya trae el bono de esa Mega aplicado a todos
+top, mega_equipo = dps.equipo_recomendado(resultados, criterio, nivel_incursion, datos, 20)
 plan = dps.plan_de_incursion(top, nivel_incursion, jugadores)
 mejor = top.iloc[0]
 jefe = dps.buscar_pokemon(nombre_jefe, datos)
@@ -216,6 +241,14 @@ with col_recomendacion:
 Con un equipo de los 6 mejores a nivel {nivel_atacantes}, hacen falta al menos
 <b class="rosa">{minimos} jugador{'es' if minimos != 1 else ''}</b>.</p>
 """, unsafe_allow_html=True)
+
+        if mega_equipo:
+            tipos_mega = dps.tipos_bono_mega(mega_equipo, datos)
+            texto_tipos = " / ".join(dps.TIPOS_ES.get(t, t) for t in tipos_mega)
+            st.markdown(f'<p class="nota-mega">{icono(ICONO_MEGA)} Cada jugador lleva <b>1 Mega</b> (solo se puede '
+                        f'tener una activa): <b>{escape(mega_equipo)}</b>. Mientras está en la incursión, '
+                        f'los ataques de tipo {texto_tipos} de todo el grupo pegan ×{dps.BONO_MEGA_MISMO_TIPO:g} '
+                        f'y los demás ×{dps.BONO_MEGA_OTRO_TIPO:g}.</p>', unsafe_allow_html=True)
 
         if not plan["alcanza"]:
             st.markdown(f'<p class="aviso">{icono("warning")} Con {texto_jugadores} no alcanza el tiempo. '
@@ -308,7 +341,7 @@ with col_resultados:
   <div class="circulo" style="background: linear-gradient(135deg, {c1}, {c2}); border-color: {COLORES_EQUIPO[i]};">
     <span class="lugar">#{i + 1}</span><span class="dps">{fila['DPS']:.1f}</span><span class="mini">DPS</span>
   </div>
-  <span class="nombre">{escape(fila['Atacante'])}</span>
+  <span class="nombre">{nombre_html(fila['Atacante'])}</span>
   <span class="ataques">{escape(fila['Ataque rápido'])} · {escape(fila['Ataque cargado'])}</span>
 </div>"""
     st.markdown(f'<div class="contadores">{tarjetas}</div>', unsafe_allow_html=True)
@@ -316,7 +349,7 @@ with col_resultados:
     filas = ""
     for i, (_, f) in enumerate(top.iterrows()):
         estrella = " ★" if f["Élite"] else ""
-        filas += (f"<tr><td>{i + 1}</td><td><b>{escape(f['Atacante'])}</b></td><td>{escape(f['Tipos'])}</td>"
+        filas += (f"<tr><td>{i + 1}</td><td><b>{nombre_html(f['Atacante'])}</b></td><td>{escape(f['Tipos'])}</td>"
                   f"<td>{escape(f['Ataque rápido'])}</td><td>{escape(f['Ataque cargado'])}{estrella}</td>"
                   f"<td>{f['DPS']:.1f}</td><td>{f['TDO']:.0f}</td><td>{f['Equilibrio']:.1f}</td></tr>")
     st.markdown(f"""
@@ -340,7 +373,7 @@ with st.container(border=True, key="tarjeta_equipo"):
                 f'<b>{escape(nombre_jefe)}</b> con {texto_jugadores}.</p>', unsafe_allow_html=True)
 
     nombres_pokemon = [VACIO] + sorted(datos["pokemon"]["nombre"])
-    mis_pokemon = []
+    elegidos = []
     for i in range(dps.POKEMON_POR_EQUIPO):
         c_poke, c_nivel, c_rapido, c_cargado, c_oscuro = st.columns([2.2, 1, 1.8, 1.8, 0.9],
                                                                      vertical_alignment="bottom")
@@ -366,8 +399,20 @@ with st.container(border=True, key="tarjeta_equipo"):
                                       label_visibility=etiqueta)
         puede_ser_oscuro = poke["pokemon_id"] in datos["oscuros"] and poke["form"] == "Normal"
         oscuro = c_oscuro.checkbox("Oscuro", key=f"mi_osc_{i}", disabled=not puede_ser_oscuro)
-        mis_pokemon.append(dps.evaluar_pokemon(nombre, nivel, rapido, cargado, oscuro and puede_ser_oscuro,
-                                               nombre_jefe, nivel_incursion, dps.CLIMAS[clima_es], datos))
+        elegidos.append({"nombre": nombre, "nivel": nivel, "rapido": rapido, "cargado": cargado,
+                         "oscuro": oscuro and puede_ser_oscuro, "mega": bool(poke["mega"])})
+
+    # Solo se puede tener 1 Mega activa: si eligieron más, cuenta la primera
+    mis_megas = [p["nombre"] for p in elegidos if p["mega"]]
+    if len(mis_megas) > 1:
+        st.markdown(f'<p class="aviso">{icono("warning")} Solo puedes tener <b>1 Mega activa</b>. Contamos '
+                    f'{escape(mis_megas[0])} y dejamos fuera a {escape(", ".join(mis_megas[1:]))}.</p>',
+                    unsafe_allow_html=True)
+        elegidos = [p for p in elegidos if not p["mega"] or p["nombre"] == mis_megas[0]]
+    mi_bono = dps.tipos_bono_mega(mis_megas[0], datos) if mis_megas else None
+    mis_pokemon = [dps.evaluar_pokemon(p["nombre"], p["nivel"], p["rapido"], p["cargado"], p["oscuro"],
+                                       nombre_jefe, nivel_incursion, dps.CLIMAS[clima_es], datos, mi_bono)
+                   for p in elegidos]
 
     st.button("Borrar mi equipo", icon=":material/delete:", on_click=borrar_equipo, key="boton_borrar_equipo")
 
@@ -391,7 +436,7 @@ with st.container(border=True, key="tarjeta_equipo"):
         with c_tabla:
             filas = ""
             for j, f in mi_equipo.iterrows():
-                filas += (f"<tr><td>{j + 1}</td><td><b>{escape(f['Atacante'])}</b></td><td>{f['Nivel']:g}</td>"
+                filas += (f"<tr><td>{j + 1}</td><td><b>{nombre_html(f['Atacante'])}</b></td><td>{f['Nivel']:g}</td>"
                           f"<td>{escape(f['Ataque rápido'])}</td><td>{escape(f['Ataque cargado'])}</td>"
                           f"<td>{f['DPS']:.1f}</td><td>{f['TDO']:.0f}</td></tr>")
             st.markdown(f"""
@@ -424,7 +469,11 @@ with st.expander("¿Cómo se calcula?"):
     st.markdown(f"""
 - **Daño de un ataque** = ⌊0.5 × Poder × (Ataque / Defensa del jefe) × Multiplicadores⌋ + 1.
   Multiplicadores: efectividad de tipo, ×{dps.STAB} si el ataque es del tipo del Pokémon,
-  ×{dps.BONO_CLIMA} si el clima lo potencia, ×{dps.BONO_OSCURO_ATAQUE} si es oscuro.
+  ×{dps.BONO_CLIMA} si el clima lo potencia, ×{dps.BONO_OSCURO_ATAQUE} si es oscuro, y el bono Mega.
+- **Megas:** cada jugador solo puede tener 1 Mega activa, así que el equipo lleva como máximo 1.
+  Con la Mega en la incursión, todos los ataques del grupo pegan ×{dps.BONO_MEGA_MISMO_TIPO:g} si son de un tipo
+  de la Mega y ×{dps.BONO_MEGA_OTRO_TIPO:g} si no (los bonos de varias Megas no se suman). Probamos las
+  {dps.MEGAS_A_PROBAR} mejores Megas y un equipo sin Mega, y nos quedamos con el que hace más daño por jugador.
 - **DPS**: un ciclo son los ataques rápidos necesarios para llenar la energía + un ataque cargado.
   DPS = daño del ciclo ÷ segundos del ciclo.
 - **TDO** = DPS × segundos que aguanta antes de debilitarse. El daño del jefe se promedia entre
@@ -443,6 +492,8 @@ with col_datos:
   comunidad obtenidos del juego. Descargados el **{fecha_datos}**.
 - **Incursiones vigentes (⭐ en el selector):** [Pokebase](https://pokebase.app/pokemon-go/raids); si no
   responde, [Serebii](https://www.serebii.net/pokemongo/raidbattles.shtml). Se consultan cada 6 horas.
+- **Megaevoluciones que ya salieron (estadísticas y tipos):** [DialgaDex](https://www.dialgadex.com),
+  de su base pública [pokemon-resources](https://github.com/mgrann03/pokemon-resources).
 - **Vida, multiplicador y tiempo de cada nivel de incursión:** Bulbapedia, *Raid Battle (GO)*.
 - **Comparación de resultados:** [base de datos de Pokémon GO Hub](https://db.pokemongohub.net)
   (tablas de mejores contadores).
@@ -462,10 +513,11 @@ with col_limites:
   Pokémon más débiles necesitará más jugadores: prueben el control de nivel.
 - **Los datos de PoGoAPI pueden ir atrasados** frente a la última actualización del juego (ataques
   rebalanceados). Por eso se puede elegir cualquier Pokémon como jefe.
-- **Para las Megas y los jefes oscuros se usan las estadísticas del Pokémon normal**, y las fuentes de
+- **Para los jefes oscuros se usan las estadísticas del Pokémon normal**, y las fuentes de
   incursiones vigentes a veces difieren entre sí por unas horas cuando cambia el evento.
-- **No incluimos Mega Evoluciones, Dinamax, bonos de amistad ni el estado “enfurecido” de los jefes oscuros.**
-  Las Megas aumentan el daño de todo el grupo, así que podrían bajar los jugadores necesarios.
+- **Suponemos que la Mega está en la incursión todo el tiempo.** En el juego su bono solo cuenta mientras
+  está peleando; si se debilita pronto, el grupo pierde parte del bono.
+- **No incluimos Dinamax, bonos de amistad ni el estado “enfurecido” de los jefes oscuros.**
 """)
 
 st.markdown('<p class="pie">Equipo: ' + " · ".join(INTEGRANTES) +

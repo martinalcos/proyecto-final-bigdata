@@ -29,6 +29,7 @@ streamlit run app.py                  # abre la app en http://localhost:8501
 | `dps.py` | Todas las fórmulas: daño, DPS, TDO y jugadores mínimos |
 | `incursiones.py` | Consulta las incursiones vigentes (Pokebase, o Serebii si falla) |
 | `consultas/descargar_datos.py` | Descarga los datos de PoGoAPI a `data/` |
+| `consultas/descargar_megas.py` | Descarga las Megaevoluciones que ya salieron (DialgaDex) a `data/megas.json` |
 | `consultas/verificar_cifras.py` | Imprime las cifras de un jefe para comprobarlas |
 | `data/` | Los JSON descargados y la fecha de descarga |
 
@@ -45,6 +46,9 @@ Las dos revisan el trabajo de la otra para poder explicar todo en la defensa.
 ## Fuentes
 
 - PoGoAPI (https://pogoapi.net): estadísticas, ataques, tipos, clima. Fecha en `data/FECHA.txt`.
+- DialgaDex (https://www.dialgadex.com, base pública https://github.com/mgrann03/pokemon-resources):
+  Megaevoluciones y Regresiones Primigenias que ya salieron. Fecha en `data/megas.json`.
+  El equipo lleva máximo 1 Mega, porque cada jugador solo puede tener 1 activa.
 - Pokebase (https://pokebase.app/pokemon-go/raids) y, de respaldo, Serebii
   (https://www.serebii.net/pokemongo/raidbattles.shtml): incursiones vigentes. La app las consulta cada
   6 horas y guarda la última lista en `data/jefes_vigentes.json` por si no hay internet.

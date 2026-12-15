@@ -23,12 +23,13 @@ jugadores = int(sys.argv[5]) if len(sys.argv) > 5 else 4
 
 datos = dps.cargar_datos()
 resultados = dps.simular(jefe, nivel_incursion, dps.CLIMAS[clima_es], nivel, datos)
-top = dps.mejores(resultados, "Equilibrio", 10)
+top, mega = dps.equipo_recomendado(resultados, "Equilibrio", nivel_incursion, datos, 10)
 plan = dps.plan_de_incursion(top, nivel_incursion, jugadores)
 
 print(f"Jefe: {jefe} | {nivel_incursion} | clima: {clima_es} | atacantes nivel {nivel:g}\n")
 print(top[["Atacante", "Ataque rápido", "Ataque cargado", "DPS", "TDO", "Equilibrio"]]
       .round(1).to_string(index=False))
+print(f"\nMega del equipo (máximo 1 por jugador): {mega or 'ninguna'}")
 print(f"\nVida del jefe: {plan['vida_jefe']}")
 print(f"DPS efectivo por jugador (equipo de 6): {plan['dps_por_jugador']:.1f}")
 print(f"Tiempo para ganar con {jugadores} jugadores: {plan['tiempo_para_ganar']:.0f} s "

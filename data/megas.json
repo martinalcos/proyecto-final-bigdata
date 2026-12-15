@@ -1,0 +1,825 @@
+{
+ "fecha": "2026-12-14",
+ "fuente": "https://raw.githubusercontent.com/mgrann03/pokemon-resources/main/pogo_pkm.min.json",
+ "megas": [
+  {
+   "pokemon_id": 3,
+   "nombre": "Mega Venusaur",
+   "tipos": [
+    "Grass",
+    "Poison"
+   ],
+   "base_attack": 241,
+   "base_defense": 246,
+   "base_stamina": 190,
+   "clase": null,
+   "liberada": true
+  },
+  {
+   "pokemon_id": 6,
+   "nombre": "Mega Charizard X",
+   "tipos": [
+    "Fire",
+    "Dragon"
+   ],
+   "base_attack": 273,
+   "base_defense": 213,
+   "base_stamina": 186,
+   "clase": null,
+   "liberada": true
+  },
+  {
+   "pokemon_id": 6,
+   "nombre": "Mega Charizard Y",
+   "tipos": [
+    "Fire",
+    "Flying"
+   ],
+   "base_attack": 319,
+   "base_defense": 212,
+   "base_stamina": 186,
+   "clase": null,
+   "liberada": true
+  },
+  {
+   "pokemon_id": 9,
+   "nombre": "Mega Blastoise",
+   "tipos": [
+    "Water"
+   ],
+   "base_attack": 264,
+   "base_defense": 237,
+   "base_stamina": 188,
+   "clase": null,
+   "liberada": true
+  },
+  {
+   "pokemon_id": 15,
+   "nombre": "Mega Beedrill",
+   "tipos": [
+    "Bug",
+    "Poison"
+   ],
+   "base_attack": 303,
+   "base_defense": 148,
+   "base_stamina": 163,
+   "clase": null,
+   "liberada": true
+  },
+  {
+   "pokemon_id": 18,
+   "nombre": "Mega Pidgeot",
+   "tipos": [
+    "Normal",
+    "Flying"
+   ],
+   "base_attack": 280,
+   "base_defense": 175,
+   "base_stamina": 195,
+   "clase": null,
+   "liberada": true
+  },
+  {
+   "pokemon_id": 26,
+   "nombre": "Mega Raichu X",
+   "tipos": [
+    "Electric"
+   ],
+   "base_attack": 277,
+   "base_defense": 203,
+   "base_stamina": 155,
+   "clase": null,
+   "liberada": true
+  },
+  {
+   "pokemon_id": 26,
+   "nombre": "Mega Raichu Y",
+   "tipos": [
+    "Electric"
+   ],
+   "base_attack": 339,
+   "base_defense": 157,
+   "base_stamina": 155,
+   "clase": null,
+   "liberada": true
+  },
+  {
+   "pokemon_id": 36,
+   "nombre": "Mega Clefable",
+   "tipos": [
+    "Fairy",
+    "Flying"
+   ],
+   "base_attack": 253,
+   "base_defense": 205,
+   "base_stamina": 216,
+   "clase": null,
+   "liberada": true
+  },
+  {
+   "pokemon_id": 65,
+   "nombre": "Mega Alakazam",
+   "tipos": [
+    "Psychic"
+   ],
+   "base_attack": 367,
+   "base_defense": 207,
+   "base_stamina": 146,
+   "clase": null,
+   "liberada": true
+  },
+  {
+   "pokemon_id": 71,
+   "nombre": "Mega Victreebel",
+   "tipos": [
+    "Grass",
+    "Poison"
+   ],
+   "base_attack": 265,
+   "base_defense": 181,
+   "base_stamina": 190,
+   "clase": null,
+   "liberada": true
+  },
+  {
+   "pokemon_id": 80,
+   "nombre": "Mega Slowbro",
+   "tipos": [
+    "Water",
+    "Psychic"
+   ],
+   "base_attack": 224,
+   "base_defense": 259,
+   "base_stamina": 216,
+   "clase": null,
+   "liberada": true
+  },
+  {
+   "pokemon_id": 94,
+   "nombre": "Mega Gengar",
+   "tipos": [
+    "Ghost",
+    "Poison"
+   ],
+   "base_attack": 349,
+   "base_defense": 199,
+   "base_stamina": 155,
+   "clase": null,
+   "liberada": true
+  },
+  {
+   "pokemon_id": 115,
+   "nombre": "Mega Kangaskhan",
+   "tipos": [
+    "Normal"
+   ],
+   "base_attack": 246,
+   "base_defense": 210,
+   "base_stamina": 233,
+   "clase": null,
+   "liberada": true
+  },
+  {
+   "pokemon_id": 121,
+   "nombre": "Mega Starmie",
+   "tipos": [
+    "Water",
+    "Psychic"
+   ],
+   "base_attack": 276,
+   "base_defense": 229,
+   "base_stamina": 155,
+   "clase": null,
+   "liberada": true
+  },
+  {
+   "pokemon_id": 127,
+   "nombre": "Mega Pinsir",
+   "tipos": [
+    "Bug",
+    "Flying"
+   ],
+   "base_attack": 305,
+   "base_defense": 231,
+   "base_stamina": 163,
+   "clase": null,
+   "liberada": true
+  },
+  {
+   "pokemon_id": 130,
+   "nombre": "Mega Gyarados",
+   "tipos": [
+    "Water",
+    "Dark"
+   ],
+   "base_attack": 292,
+   "base_defense": 247,
+   "base_stamina": 216,
+   "clase": null,
+   "liberada": true
+  },
+  {
+   "pokemon_id": 142,
+   "nombre": "Mega Aerodactyl",
+   "tipos": [
+    "Rock",
+    "Flying"
+   ],
+   "base_attack": 292,
+   "base_defense": 210,
+   "base_stamina": 190,
+   "clase": null,
+   "liberada": true
+  },
+  {
+   "pokemon_id": 149,
+   "nombre": "Mega Dragonite",
+   "tipos": [
+    "Dragon",
+    "Flying"
+   ],
+   "base_attack": 299,
+   "base_defense": 255,
+   "base_stamina": 209,
+   "clase": null,
+   "liberada": true
+  },
+  {
+   "pokemon_id": 150,
+   "nombre": "Mega Mewtwo X",
+   "tipos": [
+    "Psychic",
+    "Fighting"
+   ],
+   "base_attack": 399,
+   "base_defense": 215,
+   "base_stamina": 228,
+   "clase": "POKEMON_CLASS_LEGENDARY",
+   "liberada": true
+  },
+  {
+   "pokemon_id": 150,
+   "nombre": "Mega Mewtwo Y",
+   "tipos": [
+    "Psychic"
+   ],
+   "base_attack": 413,
+   "base_defense": 223,
+   "base_stamina": 228,
+   "clase": "POKEMON_CLASS_LEGENDARY",
+   "liberada": true
+  },
+  {
+   "pokemon_id": 181,
+   "nombre": "Mega Ampharos",
+   "tipos": [
+    "Electric",
+    "Dragon"
+   ],
+   "base_attack": 294,
+   "base_defense": 203,
+   "base_stamina": 207,
+   "clase": null,
+   "liberada": true
+  },
+  {
+   "pokemon_id": 208,
+   "nombre": "Mega Steelix",
+   "tipos": [
+    "Steel",
+    "Ground"
+   ],
+   "base_attack": 212,
+   "base_defense": 327,
+   "base_stamina": 181,
+   "clase": null,
+   "liberada": true
+  },
+  {
+   "pokemon_id": 212,
+   "nombre": "Mega Scizor",
+   "tipos": [
+    "Bug",
+    "Steel"
+   ],
+   "base_attack": 279,
+   "base_defense": 250,
+   "base_stamina": 172,
+   "clase": null,
+   "liberada": true
+  },
+  {
+   "pokemon_id": 214,
+   "nombre": "Mega Heracross",
+   "tipos": [
+    "Bug",
+    "Fighting"
+   ],
+   "base_attack": 334,
+   "base_defense": 223,
+   "base_stamina": 190,
+   "clase": null,
+   "liberada": true
+  },
+  {
+   "pokemon_id": 227,
+   "nombre": "Mega Skarmory",
+   "tipos": [
+    "Steel",
+    "Flying"
+   ],
+   "base_attack": 273,
+   "base_defense": 228,
+   "base_stamina": 163,
+   "clase": null,
+   "liberada": true
+  },
+  {
+   "pokemon_id": 229,
+   "nombre": "Mega Houndoom",
+   "tipos": [
+    "Dark",
+    "Fire"
+   ],
+   "base_attack": 289,
+   "base_defense": 194,
+   "base_stamina": 181,
+   "clase": null,
+   "liberada": true
+  },
+  {
+   "pokemon_id": 248,
+   "nombre": "Mega Tyranitar",
+   "tipos": [
+    "Rock",
+    "Dark"
+   ],
+   "base_attack": 309,
+   "base_defense": 276,
+   "base_stamina": 225,
+   "clase": null,
+   "liberada": true
+  },
+  {
+   "pokemon_id": 254,
+   "nombre": "Mega Sceptile",
+   "tipos": [
+    "Grass",
+    "Dragon"
+   ],
+   "base_attack": 320,
+   "base_defense": 186,
+   "base_stamina": 172,
+   "clase": null,
+   "liberada": true
+  },
+  {
+   "pokemon_id": 257,
+   "nombre": "Mega Blaziken",
+   "tipos": [
+    "Fire",
+    "Fighting"
+   ],
+   "base_attack": 329,
+   "base_defense": 168,
+   "base_stamina": 190,
+   "clase": null,
+   "liberada": true
+  },
+  {
+   "pokemon_id": 260,
+   "nombre": "Mega Swampert",
+   "tipos": [
+    "Water",
+    "Ground"
+   ],
+   "base_attack": 283,
+   "base_defense": 218,
+   "base_stamina": 225,
+   "clase": null,
+   "liberada": true
+  },
+  {
+   "pokemon_id": 282,
+   "nombre": "Mega Gardevoir",
+   "tipos": [
+    "Psychic",
+    "Fairy"
+   ],
+   "base_attack": 326,
+   "base_defense": 229,
+   "base_stamina": 169,
+   "clase": null,
+   "liberada": true
+  },
+  {
+   "pokemon_id": 302,
+   "nombre": "Mega Sableye",
+   "tipos": [
+    "Dark",
+    "Ghost"
+   ],
+   "base_attack": 151,
+   "base_defense": 216,
+   "base_stamina": 137,
+   "clase": null,
+   "liberada": true
+  },
+  {
+   "pokemon_id": 303,
+   "nombre": "Mega Mawile",
+   "tipos": [
+    "Steel",
+    "Fairy"
+   ],
+   "base_attack": 188,
+   "base_defense": 217,
+   "base_stamina": 137,
+   "clase": null,
+   "liberada": true
+  },
+  {
+   "pokemon_id": 306,
+   "nombre": "Mega Aggron",
+   "tipos": [
+    "Steel"
+   ],
+   "base_attack": 247,
+   "base_defense": 331,
+   "base_stamina": 172,
+   "clase": null,
+   "liberada": true
+  },
+  {
+   "pokemon_id": 308,
+   "nombre": "Mega Medicham",
+   "tipos": [
+    "Fighting",
+    "Psychic"
+   ],
+   "base_attack": 205,
+   "base_defense": 179,
+   "base_stamina": 155,
+   "clase": null,
+   "liberada": true
+  },
+  {
+   "pokemon_id": 310,
+   "nombre": "Mega Manectric",
+   "tipos": [
+    "Electric"
+   ],
+   "base_attack": 286,
+   "base_defense": 179,
+   "base_stamina": 172,
+   "clase": null,
+   "liberada": true
+  },
+  {
+   "pokemon_id": 319,
+   "nombre": "Mega Sharpedo",
+   "tipos": [
+    "Water",
+    "Dark"
+   ],
+   "base_attack": 289,
+   "base_defense": 144,
+   "base_stamina": 172,
+   "clase": null,
+   "liberada": true
+  },
+  {
+   "pokemon_id": 323,
+   "nombre": "Mega Camerupt",
+   "tipos": [
+    "Fire",
+    "Ground"
+   ],
+   "base_attack": 253,
+   "base_defense": 183,
+   "base_stamina": 172,
+   "clase": null,
+   "liberada": true
+  },
+  {
+   "pokemon_id": 334,
+   "nombre": "Mega Altaria",
+   "tipos": [
+    "Dragon",
+    "Fairy"
+   ],
+   "base_attack": 222,
+   "base_defense": 218,
+   "base_stamina": 181,
+   "clase": null,
+   "liberada": true
+  },
+  {
+   "pokemon_id": 354,
+   "nombre": "Mega Banette",
+   "tipos": [
+    "Ghost"
+   ],
+   "base_attack": 312,
+   "base_defense": 160,
+   "base_stamina": 162,
+   "clase": null,
+   "liberada": true
+  },
+  {
+   "pokemon_id": 359,
+   "nombre": "Mega Absol",
+   "tipos": [
+    "Dark"
+   ],
+   "base_attack": 314,
+   "base_defense": 130,
+   "base_stamina": 163,
+   "clase": null,
+   "liberada": true
+  },
+  {
+   "pokemon_id": 362,
+   "nombre": "Mega Glalie",
+   "tipos": [
+    "Ice"
+   ],
+   "base_attack": 252,
+   "base_defense": 168,
+   "base_stamina": 190,
+   "clase": null,
+   "liberada": true
+  },
+  {
+   "pokemon_id": 373,
+   "nombre": "Mega Salamence",
+   "tipos": [
+    "Dragon",
+    "Flying"
+   ],
+   "base_attack": 310,
+   "base_defense": 251,
+   "base_stamina": 216,
+   "clase": null,
+   "liberada": true
+  },
+  {
+   "pokemon_id": 376,
+   "nombre": "Mega Metagross",
+   "tipos": [
+    "Steel",
+    "Psychic"
+   ],
+   "base_attack": 300,
+   "base_defense": 289,
+   "base_stamina": 190,
+   "clase": null,
+   "liberada": true
+  },
+  {
+   "pokemon_id": 380,
+   "nombre": "Mega Latias",
+   "tipos": [
+    "Dragon",
+    "Psychic"
+   ],
+   "base_attack": 289,
+   "base_defense": 297,
+   "base_stamina": 190,
+   "clase": "POKEMON_CLASS_LEGENDARY",
+   "liberada": true
+  },
+  {
+   "pokemon_id": 381,
+   "nombre": "Mega Latios",
+   "tipos": [
+    "Dragon",
+    "Psychic"
+   ],
+   "base_attack": 335,
+   "base_defense": 241,
+   "base_stamina": 190,
+   "clase": "POKEMON_CLASS_LEGENDARY",
+   "liberada": true
+  },
+  {
+   "pokemon_id": 382,
+   "nombre": "Primal Kyogre",
+   "tipos": [
+    "Water"
+   ],
+   "base_attack": 353,
+   "base_defense": 268,
+   "base_stamina": 218,
+   "clase": "POKEMON_CLASS_LEGENDARY",
+   "liberada": true
+  },
+  {
+   "pokemon_id": 383,
+   "nombre": "Primal Groudon",
+   "tipos": [
+    "Ground",
+    "Fire"
+   ],
+   "base_attack": 353,
+   "base_defense": 268,
+   "base_stamina": 218,
+   "clase": "POKEMON_CLASS_LEGENDARY",
+   "liberada": true
+  },
+  {
+   "pokemon_id": 384,
+   "nombre": "Mega Rayquaza",
+   "tipos": [
+    "Dragon",
+    "Flying"
+   ],
+   "base_attack": 377,
+   "base_defense": 210,
+   "base_stamina": 227,
+   "clase": "POKEMON_CLASS_LEGENDARY",
+   "liberada": true
+  },
+  {
+   "pokemon_id": 398,
+   "nombre": "Mega Staraptor",
+   "tipos": [
+    "Fighting",
+    "Flying"
+   ],
+   "base_attack": 278,
+   "base_defense": 207,
+   "base_stamina": 198,
+   "clase": null,
+   "liberada": true
+  },
+  {
+   "pokemon_id": 428,
+   "nombre": "Mega Lopunny",
+   "tipos": [
+    "Normal",
+    "Fighting"
+   ],
+   "base_attack": 282,
+   "base_defense": 214,
+   "base_stamina": 163,
+   "clase": null,
+   "liberada": true
+  },
+  {
+   "pokemon_id": 445,
+   "nombre": "Mega Garchomp",
+   "tipos": [
+    "Dragon",
+    "Ground"
+   ],
+   "base_attack": 339,
+   "base_defense": 222,
+   "base_stamina": 239,
+   "clase": null,
+   "liberada": true
+  },
+  {
+   "pokemon_id": 448,
+   "nombre": "Mega Lucario",
+   "tipos": [
+    "Fighting",
+    "Steel"
+   ],
+   "base_attack": 310,
+   "base_defense": 175,
+   "base_stamina": 172,
+   "clase": null,
+   "liberada": true
+  },
+  {
+   "pokemon_id": 460,
+   "nombre": "Mega Abomasnow",
+   "tipos": [
+    "Grass",
+    "Ice"
+   ],
+   "base_attack": 240,
+   "base_defense": 191,
+   "base_stamina": 207,
+   "clase": null,
+   "liberada": true
+  },
+  {
+   "pokemon_id": 475,
+   "nombre": "Mega Gallade",
+   "tipos": [
+    "Psychic",
+    "Fighting"
+   ],
+   "base_attack": 326,
+   "base_defense": 230,
+   "base_stamina": 169,
+   "clase": null,
+   "liberada": true
+  },
+  {
+   "pokemon_id": 531,
+   "nombre": "Mega Audino",
+   "tipos": [
+    "Normal",
+    "Fairy"
+   ],
+   "base_attack": 147,
+   "base_defense": 239,
+   "base_stamina": 230,
+   "clase": null,
+   "liberada": true
+  },
+  {
+   "pokemon_id": 609,
+   "nombre": "Mega Chandelure",
+   "tipos": [
+    "Ghost",
+    "Fire"
+   ],
+   "base_attack": 335,
+   "base_defense": 227,
+   "base_stamina": 155,
+   "clase": null,
+   "liberada": true
+  },
+  {
+   "pokemon_id": 652,
+   "nombre": "Mega Chesnaught",
+   "tipos": [
+    "Grass",
+    "Fighting"
+   ],
+   "base_attack": 242,
+   "base_defense": 282,
+   "base_stamina": 204,
+   "clase": null,
+   "liberada": true
+  },
+  {
+   "pokemon_id": 655,
+   "nombre": "Mega Delphox",
+   "tipos": [
+    "Fire",
+    "Psychic"
+   ],
+   "base_attack": 331,
+   "base_defense": 235,
+   "base_stamina": 181,
+   "clase": null,
+   "liberada": true
+  },
+  {
+   "pokemon_id": 658,
+   "nombre": "Mega Greninja",
+   "tipos": [
+    "Water",
+    "Dark"
+   ],
+   "base_attack": 299,
+   "base_defense": 180,
+   "base_stamina": 176,
+   "clase": null,
+   "liberada": true
+  },
+  {
+   "pokemon_id": 687,
+   "nombre": "Mega Malamar",
+   "tipos": [
+    "Dark",
+    "Psychic"
+   ],
+   "base_attack": 208,
+   "base_defense": 222,
+   "base_stamina": 200,
+   "clase": null,
+   "liberada": true
+  },
+  {
+   "pokemon_id": 719,
+   "nombre": "Mega Diancie",
+   "tipos": [
+    "Rock",
+    "Fairy"
+   ],
+   "base_attack": 342,
+   "base_defense": 235,
+   "base_stamina": 137,
+   "clase": "POKEMON_CLASS_MYTHIC",
+   "liberada": true
+  },
+  {
+   "pokemon_id": 870,
+   "nombre": "Mega Falinks",
+   "tipos": [
+    "Fighting"
+   ],
+   "base_attack": 267,
+   "base_defense": 229,
+   "base_stamina": 163,
+   "clase": null,
+   "liberada": true
+  }
+ ]
+}

@@ -15,6 +15,7 @@ import json
 import math
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 CARPETA_DATOS = Path(__file__).resolve().parent / "data"
@@ -28,6 +29,20 @@ STAB = 1.2                   # Bono si el ataque es del mismo tipo que el Pokém
 BONO_CLIMA = 1.2             # Bono si el clima potencia el tipo del ataque
 BONO_OSCURO_ATAQUE = 1.2     # Los Pokémon oscuros pegan 20% más...
 BONO_OSCURO_DEFENSA = 0.8333 # ...pero reciben más daño (defensa x 5/6)
+SUFIJO_OSCURO = " oscuro"    # «Moltres oscuro»: primero el nombre, luego «oscuro»
+
+# Megaevoluciones. Cada jugador solo puede tener 1 Mega activa. Mientras está
+# en la incursión, TODOS los atacantes pegan más: x1.3 si el ataque es de un
+# tipo de la Mega y x1.1 si no. Los bonos de varias Megas no se suman: cada
+# ataque recibe el más alto. Las Primigenias potencian tipos extra.
+BONO_MEGA_MISMO_TIPO = 1.3
+BONO_MEGA_OTRO_TIPO = 1.1
+TIPOS_EXTRA_PRIMIGENIA = {
+    "Primal Kyogre": ["Electric", "Bug"],
+    "Primal Groudon": ["Fire", "Grass"],
+}
+# Cuántas Megas probamos como «la Mega del equipo» (las mejores según el criterio)
+MEGAS_A_PROBAR = 8
 
 # Segundos que el jefe espera entre sus ataques rápidos (supuesto: la
 # comunidad estima entre 1.5 y 2.5 s; usamos 2 s).
@@ -105,6 +120,48 @@ def _ids_de(datos):
     return {int(v["id"]) if isinstance(v, dict) else int(v) for v in datos}
 
 
+def _filas_mega(pokemon):
+    """
+    Una fila por cada Mega que ya salió en el juego (data/megas.json, de DialgaDex).
+    Usa las estadísticas y tipos de la Mega y los ataques de su forma normal.
+    """
+    archivo = CARPETA_DATOS / "megas.json"
+    if not archivo.exists():
+        return pokemon.iloc[0:0]
+    normales = pokemon[pokemon["form"] == "Normal"].set_index("pokemon_id")
+    filas = []
+    for mega in json.loads(archivo.read_text(encoding="utf-8"))["megas"]:
+        if not mega["liberada"] or mega["pokemon_id"] not in normales.index:
+            continue
+        fila = normales.loc[mega["pokemon_id"]].copy()
+        fila["pokemon_id"] = mega["pokemon_id"]
+        fila["form"] = "Mega"
+        fila["nombre"] = mega["nombre"]
+        fila["type"] = mega["tipos"]
+        for stat in ("base_attack", "base_defense", "base_stamina"):
+            fila[stat] = mega[stat]
+        fila["mega"] = True
+        legendaria = mega["clase"] or mega["nombre"].startswith("Primal")
+        fila["nivel_jefe"] = "Mega legendaria / Primigenia" if legendaria else "Mega"
+        filas.append(fila)
+    return pd.DataFrame(filas).reset_index(drop=True)
+
+
+def tipos_bono_mega(nombre_mega, datos):
+    """Tipos de ataque que la Mega potencia x1.3 (sus tipos y, si es Primigenia, los extra)."""
+    if not nombre_mega:
+        return None
+    mega = buscar_pokemon(nombre_mega, datos)
+    return list(mega["type"]) + TIPOS_EXTRA_PRIMIGENIA.get(nombre_mega, [])
+
+
+def bono_mega(tipo_ataque, tipos_bono):
+    """x1.3 si el ataque es de un tipo de la Mega, x1.1 si no, x1 si no hay Mega activa."""
+    if tipos_bono is None:
+        return 1.0
+    return BONO_MEGA_MISMO_TIPO if tipo_ataque in tipos_bono else BONO_MEGA_OTRO_TIPO
+
+
 def cargar_datos():
     """Lee los JSON de data/ y los junta en tablas fáciles de usar."""
     stats = pd.DataFrame(cargar_json("pokemon_stats"))
@@ -135,6 +192,10 @@ def cargar_datos():
         else f"{f['pokemon_name']} ({f['form']})",
         axis=1,
     )
+
+    pokemon["mega"] = False
+    pokemon["nivel_jefe"] = "5 estrellas (legendaria)"
+    pokemon = pd.concat([pokemon, _filas_mega(pokemon)], ignore_index=True)
 
     rapidos = {m["name"]: m for m in cargar_json("fast_moves")}
     cargados = {m["name"]: m for m in cargar_json("charged_moves")}
@@ -268,13 +329,15 @@ def buscar_pokemon(nombre, datos):
 
 
 def simular(nombre_jefe, nivel_incursion, clima, nivel_atacantes, datos,
-            incluir_oscuros=True, incluir_elite=False):
+            incluir_oscuros=True, incluir_elite=False, incluir_megas=True):
     """Calcula DPS y TDO de cada atacante y cada combinación de ataques contra el jefe."""
     jefe = buscar_pokemon(nombre_jefe, datos)
     ataque_jefe, defensa_jefe, _ = estadisticas_jefe(jefe, nivel_incursion)
 
     filas = []
     for _, poke in datos["pokemon"].iterrows():
+        if poke["mega"] and not incluir_megas:
+            continue
         variantes = [False]
         if incluir_oscuros and poke["pokemon_id"] in datos["oscuros"] and poke["form"] == "Normal":
             variantes.append(True)
@@ -291,19 +354,21 @@ def simular(nombre_jefe, nivel_incursion, clima, nivel_atacantes, datos,
                 r = datos["rapidos"].get(nombre_r)
                 if r is None:
                     continue
-                d_r = danio(r["power"], ataque, defensa_jefe,
-                            multiplicador_ataque(r, poke["type"], jefe["type"], clima, datos, oscuro))
+                d_r_base = 0.5 * r["power"] * (ataque / defensa_jefe) * \
+                    multiplicador_ataque(r, poke["type"], jefe["type"], clima, datos, oscuro)
+                d_r = math.floor(d_r_base) + 1
                 for nombre_c in cargados:
                     c = datos["cargados"].get(nombre_c)
                     if c is None:
                         continue
-                    d_c = danio(c["power"], ataque, defensa_jefe,
-                                multiplicador_ataque(c, poke["type"], jefe["type"], clima, datos, oscuro))
+                    d_c_base = 0.5 * c["power"] * (ataque / defensa_jefe) * \
+                        multiplicador_ataque(c, poke["type"], jefe["type"], clima, datos, oscuro)
+                    d_c = math.floor(d_c_base) + 1
                     dps = dps_ciclo(d_r, r["duration"] / 1000, r["energy_delta"],
                                     d_c, c["duration"] / 1000, abs(c["energy_delta"]))
                     tdo = dps * segundos_en_pie
                     filas.append({
-                        "Atacante": ("Oscuro " if oscuro else "") + poke["nombre"],
+                        "Atacante": poke["nombre"] + (SUFIJO_OSCURO if oscuro else ""),
                         "Tipos": " / ".join(TIPOS_ES.get(t, t) for t in poke["type"]),
                         "Ataque rápido": nombre_r,
                         "Ataque cargado": nombre_c,
@@ -312,6 +377,12 @@ def simular(nombre_jefe, nivel_incursion, clima, nivel_atacantes, datos,
                         "TDO": tdo,
                         "Equilibrio": (dps ** 3 * tdo) ** 0.25,
                         "Segundos en pie": segundos_en_pie,
+                        "Mega": bool(poke["mega"]),
+                        # Para recalcular el daño con el bono de una Mega (ver aplicar_bono_mega)
+                        "_base_r": d_r_base, "_tipo_r": r["type"], "_seg_r": r["duration"] / 1000,
+                        "_energia_r": r["energy_delta"],
+                        "_base_c": d_c_base, "_tipo_c": c["type"], "_seg_c": c["duration"] / 1000,
+                        "_costo_c": abs(c["energy_delta"]),
                     })
     return pd.DataFrame(filas)
 
@@ -321,6 +392,59 @@ def mejores(resultados, criterio="Equilibrio", cuantos=20):
     mejor_de_cada_uno = (resultados.sort_values(criterio, ascending=False)
                          .drop_duplicates("Atacante"))
     return mejor_de_cada_uno.head(cuantos).reset_index(drop=True)
+
+
+def aplicar_bono_mega(resultados, tipos_bono):
+    """Recalcula DPS, TDO y Equilibrio como si hubiera una Mega activa que potencia `tipos_bono`."""
+    tabla = resultados.copy()
+    if tipos_bono is None or tabla.empty:
+        return tabla
+    potencia = lambda tipos: tipos.isin(tipos_bono).map({True: BONO_MEGA_MISMO_TIPO, False: BONO_MEGA_OTRO_TIPO})
+    d_r = np.floor(tabla["_base_r"] * potencia(tabla["_tipo_r"])) + 1
+    d_c = np.floor(tabla["_base_c"] * potencia(tabla["_tipo_c"])) + 1
+    # Mismo ciclo que dps_ciclo, pero para toda la tabla a la vez
+    solo_rapido = np.where(tabla["_seg_r"] > 0, d_r / tabla["_seg_r"].where(tabla["_seg_r"] > 0, 1), 0.0)
+    puede_cargar = (tabla["_energia_r"] > 0) & (tabla["_costo_c"] > 0)
+    n = np.ceil(tabla["_costo_c"] / tabla["_energia_r"].where(tabla["_energia_r"] > 0, 1))
+    con_cargado = (n * d_r + d_c) / (n * tabla["_seg_r"] + tabla["_seg_c"])
+    tabla["DPS"] = np.where(puede_cargar, np.maximum(con_cargado, solo_rapido), solo_rapido)
+    tabla["TDO"] = tabla["DPS"] * tabla["Segundos en pie"]
+    tabla["Equilibrio"] = (tabla["DPS"] ** 3 * tabla["TDO"]) ** 0.25
+    return tabla
+
+
+def equipo_recomendado(resultados, criterio, nivel_incursion, datos, cuantos=20):
+    """
+    Arma el equipo de 6 con MÁXIMO 1 Mega (solo se puede tener 1 activa por jugador).
+
+    Prueba las mejores Megas: con cada una aplica su bono a todos y completa el equipo
+    con los 5 mejores atacantes normales. También prueba un equipo sin Mega. Se queda
+    con el que hace más daño por jugador (menos jugadores necesarios).
+
+    Regresa (tabla, nombre de la Mega o None). Los primeros 6 de la tabla son el equipo;
+    los demás son alternativas normales, ya con el bono de esa Mega.
+    """
+    normales = resultados[~resultados["Mega"]]
+    megas = resultados[resultados["Mega"]]
+
+    opciones = [(mejores(normales, criterio, cuantos), None)]
+    if not megas.empty:
+        # Cada Mega con su propio bono, para elegir cuáles probar
+        con_su_bono = pd.concat(
+            aplicar_bono_mega(filas, tipos_bono_mega(nombre, datos))
+            for nombre, filas in megas.groupby("Atacante")
+        )
+        for _, mega in mejores(con_su_bono, criterio, MEGAS_A_PROBAR).iterrows():
+            tipos_bono = tipos_bono_mega(mega["Atacante"], datos)
+            resto = mejores(aplicar_bono_mega(normales, tipos_bono), criterio, cuantos - 1)
+            n = POKEMON_POR_EQUIPO - 1
+            equipo = pd.concat([mega.to_frame().T, resto.head(n)]).sort_values(criterio, ascending=False)
+            tabla = pd.concat([equipo, resto.iloc[n:]]).reset_index(drop=True)
+            tabla[["DPS", "TDO", "Equilibrio", "Segundos en pie"]] = \
+                tabla[["DPS", "TDO", "Equilibrio", "Segundos en pie"]].astype(float)
+            opciones.append((tabla, mega["Atacante"]))
+
+    return max(opciones, key=lambda o: plan_de_incursion(o[0], nivel_incursion, 1)["dps_por_jugador"])
 
 
 # ---------------------------------------------------------------------------
@@ -355,8 +479,11 @@ def plan_de_incursion(equipo, nivel_incursion, jugadores):
 # ---------------------------------------------------------------------------
 
 def evaluar_pokemon(nombre, nivel, nombre_rapido, nombre_cargado, oscuro,
-                    nombre_jefe, nivel_incursion, clima, datos):
-    """DPS y TDO de UN Pokémon del jugador, con su nivel y los ataques que eligió."""
+                    nombre_jefe, nivel_incursion, clima, datos, tipos_bono=None):
+    """
+    DPS y TDO de UN Pokémon del jugador, con su nivel y los ataques que eligió.
+    tipos_bono: tipos que potencia la Mega del equipo (None si no lleva Mega).
+    """
     jefe = buscar_pokemon(nombre_jefe, datos)
     ataque_jefe, defensa_jefe, _ = estadisticas_jefe(jefe, nivel_incursion)
     poke = buscar_pokemon(nombre, datos)
@@ -367,14 +494,17 @@ def evaluar_pokemon(nombre, nivel, nombre_rapido, nombre_cargado, oscuro,
     r = datos["rapidos"][nombre_rapido]
     c = datos["cargados"][nombre_cargado]
     d_r = danio(r["power"], ataque, defensa_jefe,
-                multiplicador_ataque(r, poke["type"], jefe["type"], clima, datos, oscuro))
+                multiplicador_ataque(r, poke["type"], jefe["type"], clima, datos, oscuro)
+                * bono_mega(r["type"], tipos_bono))
     d_c = danio(c["power"], ataque, defensa_jefe,
-                multiplicador_ataque(c, poke["type"], jefe["type"], clima, datos, oscuro))
+                multiplicador_ataque(c, poke["type"], jefe["type"], clima, datos, oscuro)
+                * bono_mega(c["type"], tipos_bono))
     dps = dps_ciclo(d_r, r["duration"] / 1000, r["energy_delta"],
                     d_c, c["duration"] / 1000, abs(c["energy_delta"]))
     tdo = dps * segundos_en_pie
     return {
-        "Atacante": ("Oscuro " if oscuro else "") + nombre,
+        "Mega": bool(poke["mega"]),
+        "Atacante": nombre + (SUFIJO_OSCURO if oscuro else ""),
         "Nivel": nivel,
         "Tipos": " / ".join(TIPOS_ES.get(t, t) for t in poke["type"]),
         "Ataque rápido": nombre_rapido,
