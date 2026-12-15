@@ -74,18 +74,28 @@ def icono_oscuro():
     )
 
 
+# Ícono Mega: flama en S con borde grueso y tres barras diagonales, en arcoíris
+# (inspirado en el de db.pokemongohub.net, dibujado de cero en SVG).
+_MEGA_CONTORNO = ("M16.8 1 C 11 2.4, 4.4 5.4, 4.2 10 C 4 13.6, 6.6 17.4, 7.2 23 "
+                  "C 13 21.6, 19.6 18.6, 19.8 14 C 20 10.4, 17.4 6.6, 16.8 1 Z")
+_MEGA_HUECO = ("M15 5.2 C 11.6 6.4, 6.8 8, 6.7 10.4 C 6.6 13, 8.4 15.8, 9 18.8 "
+               "C 12.4 17.6, 17.2 16, 17.3 13.6 C 17.4 11, 15.6 8.2, 15 5.2 Z")
+_MEGA_ARCOIRIS = (("0", "#E040FB"), (".3", "#3D7BFF"), (".55", "#2EE6A0"), (".78", "#9BE52E"), ("1", "#FFC233"))
+
+
 def icono_mega():
-    """Ícono Mega (hélice en S con tres franjas), dibujado en SVG. Toma el color del texto (currentColor)."""
-    id_mascara = f"mascara-mega-{next(_contador_mega)}"
-    franjas = "".join(f'<line x1="1" y1="{y1}" x2="23" y2="{y2}"/>' for y1, y2 in ((5.4, 8), (10.8, 13.4), (16.2, 18.8)))
+    """Ícono Mega en SVG. Cada copia lleva ids propios para su degradado, recorte y máscara."""
+    n = next(_contador_mega)
+    barras = "".join(f'<line x1="0" y1="{c - 5}" x2="24" y2="{c + 5}"/>' for c in (7.4, 12, 16.6))
+    paradas = "".join(f'<stop offset="{o}" stop-color="{c}"/>' for o, c in _MEGA_ARCOIRIS)
     return (
         f'<svg class="icono-mega" viewBox="0 0 24 24" aria-label="Megaevolución" role="img">'
-        f'<title>Megaevolución</title>'
-        f'<defs><mask id="{id_mascara}"><rect width="24" height="24" fill="#fff"/>'
-        f'<g stroke="#000" stroke-width="1.8">{franjas}</g></mask></defs>'
-        f'<path fill="currentColor" mask="url(#{id_mascara})" d="M17.5 0.6 C 8.8 2, 3.6 6.4, 5.8 10.6 '
-        f'C 7.2 13.2, 10.2 13.8, 11 16.4 C 11.8 19, 10 21.6, 6.5 23.4 C 15.2 22, 20.4 18.8, 18.9 14.6 '
-        f'C 18 12, 14.6 11.2, 13.8 8.6 C 13.1 6.2, 14.4 2.8, 17.5 0.6 Z"/></svg>'
+        f'<title>Megaevolución</title><defs>'
+        f'<linearGradient id="mega-color-{n}" x1="0.6" y1="0" x2="0.4" y2="1">{paradas}</linearGradient>'
+        f'<clipPath id="mega-hueco-{n}"><path d="{_MEGA_HUECO}"/></clipPath>'
+        f'<mask id="mega-mascara-{n}"><path d="{_MEGA_CONTORNO}" fill="#fff"/><path d="{_MEGA_HUECO}" fill="#000"/>'
+        f'<g clip-path="url(#mega-hueco-{n})" stroke="#fff" stroke-width="2">{barras}</g></mask></defs>'
+        f'<rect width="24" height="24" fill="url(#mega-color-{n})" mask="url(#mega-mascara-{n})"/></svg>'
     )
 
 
