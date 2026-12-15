@@ -198,3 +198,72 @@ svg.icono-mega {
   display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 1px 4px rgba(0, 0, 0, .35);
 }
 .circulo-tipo svg.icono-tipo { width: 70%; height: 70%; }
+
+/* ---------- Celular (pantallas de hasta 640 px, cuando Streamlit apila las columnas) ---------- */
+@media (max-width: 640px) {
+  .block-container { padding: 1.2rem .8rem 2rem; }
+
+  /* Encabezado más compacto */
+  .titulo .material-symbols-rounded { font-size: 2rem; padding: .35rem; }
+  .titulo h1 { font-size: 2.2rem; letter-spacing: -.5px; }
+  .cabecera { gap: 1rem; }
+  .cabecera-derecha { min-width: 0; }
+  .stApp p.descripcion { font-size: 1rem !important; }
+  .stApp p.pregunta { font-size: 1.05rem !important; }
+
+  /* Tarjetas con menos relleno y títulos más chicos */
+  [class*="st-key-tarjeta_"] { padding: 1rem .9rem !important; border-radius: 22px !important; }
+  .encabezado span:last-child { font-size: 1.3rem; }
+  .encabezado .material-symbols-rounded { font-size: 1.7rem; }
+  .titulo-grafica h3 { font-size: 1.2rem; }
+  .titulo-grafica .material-symbols-rounded { font-size: 1.6rem; }
+  [data-testid="stDivider"] hr, [data-testid="stMarkdownContainer"] hr { margin: .8rem 0 !important; }
+
+  .stApp p.recomendacion { font-size: 1.1rem !important; }
+  .numero { padding: .75rem .8rem .8rem; }
+  .numero .etiqueta { font-size: .85rem; }
+
+  /* Mejores contadores: 3 por fila en vez de 6 encimados */
+  .contadores { flex-wrap: wrap; justify-content: center; row-gap: 1rem; }
+  .contador { flex: 0 0 calc(33.333% - .3rem); }
+  .circulo { width: 76px; height: 76px; }
+
+  /* Tablas: letra más chica; se deslizan de lado si no caben */
+  .tabla { max-height: 420px; -webkit-overflow-scrolling: touch; }
+  .tabla table { font-size: .82rem; }
+  .tabla th, .tabla td { padding: .45rem .45rem; }
+  .tabla td:first-child, .tabla th:first-child { padding-left: .7rem; }
+
+  /* Columnas vacías (Mi equipo sin Pokémon elegido) no dejan huecos */
+  [data-testid="stColumn"]:has(> [data-testid="stVerticalBlock"]:empty) { display: none; }
+
+  /* Mi equipo: Pokémon a todo lo ancho; nivel y oscuro en una fila; los dos ataques en otra */
+  .st-key-tarjeta_equipo [data-testid="stHorizontalBlock"]:has(.stSelectbox) { gap: .5rem .6rem; }
+  .st-key-tarjeta_equipo [data-testid="stHorizontalBlock"]:has([class*="st-key-mi_poke_"]) > [data-testid="stColumn"] {
+    min-width: calc(50% - .3rem); flex: 1 1 calc(50% - .3rem);
+  }
+  .st-key-tarjeta_equipo [data-testid="stHorizontalBlock"]:has([class*="st-key-mi_poke_"]) > [data-testid="stColumn"]:first-child {
+    min-width: 100%; flex-basis: 100%;
+  }
+  /* Orden en celular: Pokémon, nivel, oscuro, ataque rápido, ataque cargado */
+  .st-key-tarjeta_equipo [data-testid="stHorizontalBlock"]:has([class*="st-key-mi_poke_"]) > [data-testid="stColumn"]:nth-child(2) { order: 1; }
+  .st-key-tarjeta_equipo [data-testid="stHorizontalBlock"]:has([class*="st-key-mi_poke_"]) > [data-testid="stColumn"]:nth-child(5) { order: 2; }
+  .st-key-tarjeta_equipo [data-testid="stHorizontalBlock"]:has([class*="st-key-mi_poke_"]) > [data-testid="stColumn"]:nth-child(3) { order: 3; }
+  .st-key-tarjeta_equipo [data-testid="stHorizontalBlock"]:has([class*="st-key-mi_poke_"]) > [data-testid="stColumn"]:nth-child(4) { order: 4; }
+  .st-key-tarjeta_equipo [data-testid="stHorizontalBlock"]:has([class*="st-key-mi_rap_"]) {
+    border-bottom: 1px solid #343C7A; padding-bottom: .8rem; margin-bottom: .3rem;
+  }
+  .stApp p.veredicto { margin-top: .6rem; }
+}
+
+/* ---------- Tableta y laptop chica (641-1100 px): controles y recomendación lado a lado, resultados abajo ---------- */
+@media (min-width: 641px) and (max-width: 1100px) {
+  [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] .st-key-tarjeta_controles) { flex-wrap: wrap; }
+  [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] .st-key-tarjeta_controles) > [data-testid="stColumn"] {
+    flex: 1 1 calc(50% - 1rem) !important; min-width: calc(50% - 1rem) !important;
+  }
+  [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] .st-key-tarjeta_controles) > [data-testid="stColumn"]:last-child {
+    flex-basis: 100% !important; min-width: 100% !important;
+  }
+  .titulo h1 { font-size: 3rem; }
+}
