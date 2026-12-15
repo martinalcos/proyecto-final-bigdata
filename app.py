@@ -63,6 +63,17 @@ def borrar_filtros():
     st.session_state.update(st.session_state["filtros_iniciales"])
 
 
+def borrar_equipo():
+    """Vacía los 6 espacios de «Mi equipo»."""
+    for clave in list(st.session_state):
+        if clave.startswith(("mi_rap_", "mi_car_")):
+            del st.session_state[clave]
+    for i in range(dps.POKEMON_POR_EQUIPO):
+        st.session_state[f"mi_poke_{i}"] = VACIO
+        st.session_state[f"mi_nivel_{i}"] = 40.0
+        st.session_state[f"mi_osc_{i}"] = False
+
+
 def encabezado(nombre_icono, texto):
     st.markdown(f'<div class="encabezado">{icono(nombre_icono)}<span>{texto}</span></div>',
                 unsafe_allow_html=True)
@@ -337,6 +348,8 @@ with st.container(border=True, key="tarjeta_equipo"):
         oscuro = c_oscuro.checkbox("Oscuro", key=f"mi_osc_{i}", disabled=not puede_ser_oscuro)
         mis_pokemon.append(dps.evaluar_pokemon(nombre, nivel, rapido, cargado, oscuro and puede_ser_oscuro,
                                                nombre_jefe, nivel_incursion, dps.CLIMAS[clima_es], datos))
+
+    st.button("Borrar mi equipo", icon=":material/delete:", on_click=borrar_equipo, key="boton_borrar_equipo")
 
     if mis_pokemon:
         mi_equipo = pd.DataFrame(mis_pokemon).sort_values(criterio, ascending=False).reset_index(drop=True)

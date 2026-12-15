@@ -156,9 +156,12 @@ hr, [data-testid="stDivider"] hr { border-color: #343C7A !important; }
 .veredicto.no .material-symbols-rounded { color: #FF5C8D; }
 
 /* ---------- Botón borrar filtros ---------- */
-.st-key-boton_borrar button {
+.st-key-boton_borrar button, .st-key-boton_borrar_equipo button {
   background: linear-gradient(90deg, #3D5AFE, #B44FE0); color: #fff; border: none;
   border-radius: 999px; font-weight: 600; margin-top: .6rem;
 }
-.st-key-boton_borrar button:hover { filter: brightness(1.15); color: #fff; border: none; }
-.st-key-boton_borrar button p { font-size: 1rem !important; }
+.st-key-boton_borrar button:hover, .st-key-boton_borrar_equipo button:hover { filter: brightness(1.15); color: #fff; border: none; }
+.st-key-boton_borrar button p, .st-key-boton_borrar_equipo button p { font-size: 1rem !important; }
+
+.st-key-boton_borrar_equipo { display: flex; justify-content: flex-end; }
+.st-key-boton_borrar_equipo button { padding: .3rem 1.4rem; }
