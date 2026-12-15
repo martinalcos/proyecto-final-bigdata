@@ -12,6 +12,7 @@ from html import escape
 from pathlib import Path
 
 import altair as alt
+import pandas as pd
 import streamlit as st
 
 import dps
@@ -38,9 +39,28 @@ COLOR_TIPO = {
 }
 
 
+# Símbolos genéricos (Google Material Symbols) para cada tipo
+ICONO_TIPO = {
+    "Normal": "radio_button_unchecked", "Lucha": "sports_mma", "Volador": "air", "Veneno": "science",
+    "Tierra": "landscape", "Roca": "terrain", "Bicho": "bug_report", "Fantasma": "visibility_off",
+    "Acero": "shield", "Fuego": "local_fire_department", "Agua": "water_drop", "Planta": "eco",
+    "Eléctrico": "bolt", "Psíquico": "psychology", "Hielo": "ac_unit", "Dragón": "cyclone",
+    "Siniestro": "dark_mode", "Hada": "auto_awesome",
+}
+VACIO = "— Elige un Pokémon —"
+
+
 def icono(nombre):
     """Ícono de Google Material Symbols."""
     return f'<span class="material-symbols-rounded">{nombre}</span>'
+
+
+def borrar_filtros():
+    """Regresa todos los controles de «Arma tu incursión» a sus valores iniciales."""
+    for clave in list(st.session_state):
+        if clave.startswith("f_nivel_inc_"):
+            del st.session_state[clave]
+    st.session_state.update(st.session_state["filtros_iniciales"])
 
 
 def encabezado(nombre_icono, texto):
@@ -103,32 +123,40 @@ with col_controles:
             lista_jefes = list(opciones_jefe)
             inicio = next((i for i, j in enumerate(datos["jefes_actuales"]) if "5 estrellas" in j["nivel"]),
                           lista_jefes.index("Heatran") if "Heatran" in lista_jefes else 0)
+            st.session_state["filtros_iniciales"] = {
+                "f_jefe": lista_jefes[inicio], "f_clima": list(dps.CLIMAS)[0], "f_jugadores": 4,
+                "f_nivel": 40, "f_criterio": "Equilibrio", "f_oscuros": True, "f_elite": False,
+            }
             nombre_jefe, nivel_sugerido = opciones_jefe[
-                st.selectbox(":material/skull: Elige al jefe de incursión", lista_jefes, index=inicio,
+                st.selectbox(":material/skull: Elige al jefe de incursión", lista_jefes, index=inicio, key="f_jefe",
                              help="⭐ = jefes actuales según PoGoAPI. También puedes escribir cualquier Pokémon.")
             ]
 
             niveles = list(dps.NIVELES_INCURSION)
-            nivel_incursion = st.selectbox(":material/star: Nivel de la incursión", niveles,
+            nivel_incursion = st.selectbox(":material/star: Nivel de la incursión", niveles, key=f"f_nivel_inc_{nombre_jefe}",
                                            index=niveles.index(nivel_sugerido))
-            clima_es = st.selectbox(":material/partly_cloudy_day: Clima", list(dps.CLIMAS))
+            clima_es = st.selectbox(":material/partly_cloudy_day: Clima", list(dps.CLIMAS), key="f_clima")
 
         st.divider()
         with st.container(key="selector_azul"):
-            jugadores = st.selectbox(":material/person: Número de jugadores", list(range(1, 21)), index=3)
+            jugadores = st.selectbox(":material/person: Número de jugadores", list(range(1, 21)), index=3, key="f_jugadores")
             nivel_atacantes = st.selectbox(":material/speed: Nivel de tus Pokémon",
-                                           [20, 25, 30, 35, 40, 45, 50, 51], index=4)
+                                           [20, 25, 30, 35, 40, 45, 50, 51], index=4, key="f_nivel")
 
         st.divider()
         criterio = st.radio(
             "Ordenar por:",
             ["Equilibrio", "DPS", "TDO"],
+            key="f_criterio",
             help="DPS = rapidez. TDO = aguante. Equilibrio = (DPS³ × TDO)^¼, da más peso a la rapidez.",
         )
 
         st.divider()
-        oscuros = st.checkbox("Incluir Pokémon oscuros", value=True)
-        elite = st.checkbox("Incluir ataques Élite/Legado", value=False)
+        oscuros = st.checkbox("Incluir Pokémon oscuros", value=True, key="f_oscuros")
+        elite = st.checkbox("Incluir ataques Élite/Legado", value=False, key="f_elite")
+
+        st.button("Borrar filtros", icon=":material/restart_alt:", on_click=borrar_filtros,
+                  key="boton_borrar", width="stretch")
 
 # ---------------------------------------------------------------------------
 # Cálculo
@@ -173,6 +201,34 @@ Con un equipo de los 6 mejores a nivel {nivel_atacantes}, hacen falta al menos
   <div class="numero"><span class="valor">{plan['vida_jefe']:,}</span><span class="etiqueta">Vida del jefe</span></div>
 </div>
 """, unsafe_allow_html=True)
+
+    # Tipos de ataque que funcionan (y los que hay que evitar) contra el jefe
+    with st.container(border=True, key="tarjeta_tipos"):
+        encabezado("bolt", "Tipos que funcionan")
+        tipos = dps.tipos_contra_jefe(nombre_jefe, dps.CLIMAS[clima_es], datos)
+
+        def insignias(lista):
+            html = ""
+            for nombre_tipo, mult, por_clima in lista:
+                color = COLOR_TIPO.get(nombre_tipo, COLOR_OTROS)
+                extra = f'<span class="clima" title="Potenciado por el clima">{icono("cloud")}</span>' if por_clima else ""
+                html += (f'<div class="tipo"><span class="simbolo" style="background:{color}">'
+                         f'{icono(ICONO_TIPO.get(nombre_tipo, "circle"))}</span>'
+                         f'<span class="nombre-tipo">{nombre_tipo}{extra}</span>'
+                         f'<span class="mult">×{mult:.2f}</span></div>')
+            return html
+
+        buenos = [t for t in tipos if t[1] > 1]
+        malos = [t for t in tipos if t[1] < 1]
+        st.markdown(f"""
+<p class="subtitulo-tipos">Llevar ataques de estos tipos (hacen más daño a {escape(nombre_jefe)}):</p>
+<div class="tipos">{insignias(buenos)}</div>
+<p class="subtitulo-tipos">Evitar (hacen menos daño):</p>
+<div class="tipos evitar">{insignias(malos)}</div>
+""", unsafe_allow_html=True)
+        if dps.CLIMAS[clima_es]:
+            st.markdown(f'<p class="nota-tabla">{icono("cloud")} = potenciado por el clima {clima_es.lower()} (×{dps.BONO_CLIMA}).</p>',
+                        unsafe_allow_html=True)
 
 # ---------------------------------------------------------------------------
 # Columna 3: gráfica, mejores contadores y tabla
@@ -244,6 +300,89 @@ with col_resultados:
 """, unsafe_allow_html=True)
 
 # ---------------------------------------------------------------------------
+# Mi equipo: el jugador elige sus Pokémon, niveles y ataques
+# ---------------------------------------------------------------------------
+with st.container(border=True, key="tarjeta_equipo"):
+    encabezado("backpack", "Mi equipo")
+    st.markdown(f'<p class="nota-equipo">Elige hasta 6 de tus Pokémon, con su nivel y sus ataques. '
+                f'La app te dice en qué orden llevarlos y si alcanza el tiempo contra '
+                f'<b>{escape(nombre_jefe)}</b> con {texto_jugadores}.</p>', unsafe_allow_html=True)
+
+    nombres_pokemon = [VACIO] + sorted(datos["pokemon"]["nombre"])
+    mis_pokemon = []
+    for i in range(dps.POKEMON_POR_EQUIPO):
+        c_poke, c_nivel, c_rapido, c_cargado, c_oscuro = st.columns([2.2, 1, 1.8, 1.8, 0.9],
+                                                                     vertical_alignment="bottom")
+        etiqueta = "visible" if i == 0 else "collapsed"
+        nombre = c_poke.selectbox("Pokémon", nombres_pokemon, key=f"mi_poke_{i}", label_visibility=etiqueta)
+        if nombre == VACIO:
+            continue
+        poke = dps.buscar_pokemon(nombre, datos)
+        nivel = c_nivel.number_input("Nivel", min_value=1.0, max_value=51.0, value=40.0, step=0.5,
+                                     key=f"mi_nivel_{i}", label_visibility=etiqueta)
+        # Ataques que puede aprender (★ = élite o legado)
+        rapidos = [m for m in list(poke["fast_moves"]) + list(poke["elite_fast_moves"]) if m in datos["rapidos"]]
+        cargados = [m for m in list(poke["charged_moves"]) + list(poke["elite_charged_moves"]) if m in datos["cargados"]]
+        if not rapidos or not cargados:
+            c_rapido.caption("Sin ataques en los datos")
+            continue
+        estrella = lambda m, elite: f"{m} ★" if m in elite else m
+        rapido = c_rapido.selectbox("Ataque rápido", rapidos, key=f"mi_rap_{i}_{nombre}",
+                                    format_func=lambda m: estrella(m, poke["elite_fast_moves"]),
+                                    label_visibility=etiqueta)
+        cargado = c_cargado.selectbox("Ataque cargado", cargados, key=f"mi_car_{i}_{nombre}",
+                                      format_func=lambda m: estrella(m, poke["elite_charged_moves"]),
+                                      label_visibility=etiqueta)
+        puede_ser_oscuro = poke["pokemon_id"] in datos["oscuros"] and poke["form"] == "Normal"
+        oscuro = c_oscuro.checkbox("Oscuro", key=f"mi_osc_{i}", disabled=not puede_ser_oscuro)
+        mis_pokemon.append(dps.evaluar_pokemon(nombre, nivel, rapido, cargado, oscuro and puede_ser_oscuro,
+                                               nombre_jefe, nivel_incursion, dps.CLIMAS[clima_es], datos))
+
+    if mis_pokemon:
+        mi_equipo = pd.DataFrame(mis_pokemon).sort_values(criterio, ascending=False).reset_index(drop=True)
+        mi_plan = dps.plan_de_incursion(mi_equipo, nivel_incursion, jugadores)
+        porcentaje = 100 * mi_plan["dps_por_jugador"] / plan["dps_por_jugador"]
+
+        if mi_plan["alcanza"]:
+            margen = mi_plan["tiempo_limite"] - mi_plan["tiempo_para_ganar"]
+            veredicto = (f'<p class="veredicto si">{icono("check_circle")} <b>Sí alcanza.</b> Con tu equipo y '
+                         f'{texto_jugadores}, ganan en unos <b>{mi_plan["tiempo_para_ganar"]:.0f} s</b> '
+                         f'y sobran <b>{margen:.0f} s</b> del límite.</p>')
+        else:
+            veredicto = (f'<p class="veredicto no">{icono("cancel")} <b>No alcanza.</b> Con tu equipo y '
+                         f'{texto_jugadores} tardarían unos <b>{mi_plan["tiempo_para_ganar"]:.0f} s</b> y el límite '
+                         f'es {mi_plan["tiempo_limite"]} s. Necesitan al menos '
+                         f'<b>{mi_plan["jugadores_minimos"]} jugadores</b> con un equipo como el tuyo.</p>')
+
+        c_tabla, c_veredicto = st.columns([1.6, 1], gap="medium")
+        with c_tabla:
+            filas = ""
+            for j, f in mi_equipo.iterrows():
+                filas += (f"<tr><td>{j + 1}</td><td><b>{escape(f['Atacante'])}</b></td><td>{f['Nivel']:g}</td>"
+                          f"<td>{escape(f['Ataque rápido'])}</td><td>{escape(f['Ataque cargado'])}</td>"
+                          f"<td>{f['DPS']:.1f}</td><td>{f['TDO']:.0f}</td></tr>")
+            st.markdown(f"""
+<p class="subtitulo-tipos">Orden de batalla (el #1 entra primero), según «{criterio}»:</p>
+<div class="tabla"><table>
+<thead><tr><th>#</th><th>Pokémon</th><th>Nivel</th><th>Ataque rápido</th><th>Ataque cargado</th><th>DPS</th><th>TDO</th></tr></thead>
+<tbody>{filas}</tbody></table></div>
+""", unsafe_allow_html=True)
+        with c_veredicto:
+            st.markdown(f"""
+{veredicto}
+<div class="numeros">
+  <div class="numero"><span class="valor">{mi_plan['jugadores_minimos']}</span><span class="etiqueta">Jugadores mínimos con tu equipo</span></div>
+  <div class="numero"><span class="valor">{porcentaje:.0f} %</span><span class="etiqueta">del daño del equipo recomendado</span></div>
+</div>
+""", unsafe_allow_html=True)
+        if len(mi_equipo) < dps.POKEMON_POR_EQUIPO:
+            st.markdown(f'<p class="nota-tabla">Tienes {len(mi_equipo)} de 6 Pokémon: con menos Pokémon aguantas '
+                        f'menos tiempo antes de tener que volver a entrar.</p>', unsafe_allow_html=True)
+    else:
+        st.markdown('<p class="nota-tabla">Elige al menos un Pokémon para ver tus resultados.</p>',
+                    unsafe_allow_html=True)
+
+# ---------------------------------------------------------------------------
 # Cómo se calcula, datos y limitaciones
 # ---------------------------------------------------------------------------
 st.markdown('<div id="datos"></div>', unsafe_allow_html=True)
@@ -259,7 +398,7 @@ with st.expander("¿Cómo se calcula?"):
   todas sus combinaciones de ataques posibles, con {dps.RETRASO_JEFE:g} s de espera entre ataques.
 - **Jugadores mínimos** = vida del jefe ÷ (DPS efectivo de un jugador × tiempo límite).
   Cada jugador lleva el equipo de 6; al caer los 6 pierde {dps.TIEMPO_REINGRESO:g} s en volver a entrar.
-- Atacantes con valores individuales perfectos (15/15/15).
+- Atacantes con valores individuales perfectos (15/15/15), también en «Mi equipo».
 """)
 
 col_datos, col_limites = st.columns(2, gap="medium")

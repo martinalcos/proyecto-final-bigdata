@@ -348,3 +348,52 @@ def plan_de_incursion(equipo, nivel_incursion, jugadores):
         "jugadores_minimos": jugadores_minimos,
         "alcanza": tiempo_para_ganar <= info["tiempo"],
     }
+
+
+# ---------------------------------------------------------------------------
+# 5. Mi equipo: los Pokémon del jugador, con sus niveles y ataques
+# ---------------------------------------------------------------------------
+
+def evaluar_pokemon(nombre, nivel, nombre_rapido, nombre_cargado, oscuro,
+                    nombre_jefe, nivel_incursion, clima, datos):
+    """DPS y TDO de UN Pokémon del jugador, con su nivel y los ataques que eligió."""
+    jefe = buscar_pokemon(nombre_jefe, datos)
+    ataque_jefe, defensa_jefe, _ = estadisticas_jefe(jefe, nivel_incursion)
+    poke = buscar_pokemon(nombre, datos)
+
+    ataque, defensa, vida = estadisticas_atacante(poke, nivel, datos, oscuro)
+    segundos_en_pie = vida / dps_del_jefe(jefe, ataque_jefe, defensa, poke["type"], clima, datos)
+
+    r = datos["rapidos"][nombre_rapido]
+    c = datos["cargados"][nombre_cargado]
+    d_r = danio(r["power"], ataque, defensa_jefe,
+                multiplicador_ataque(r, poke["type"], jefe["type"], clima, datos, oscuro))
+    d_c = danio(c["power"], ataque, defensa_jefe,
+                multiplicador_ataque(c, poke["type"], jefe["type"], clima, datos, oscuro))
+    dps = dps_ciclo(d_r, r["duration"] / 1000, r["energy_delta"],
+                    d_c, c["duration"] / 1000, abs(c["energy_delta"]))
+    tdo = dps * segundos_en_pie
+    return {
+        "Atacante": ("Oscuro " if oscuro else "") + nombre,
+        "Nivel": nivel,
+        "Tipos": " / ".join(TIPOS_ES.get(t, t) for t in poke["type"]),
+        "Ataque rápido": nombre_rapido,
+        "Ataque cargado": nombre_cargado,
+        "DPS": dps,
+        "TDO": tdo,
+        "Equilibrio": (dps ** 3 * tdo) ** 0.25,
+        "Segundos en pie": segundos_en_pie,
+    }
+
+
+# ---------------------------------------------------------------------------
+# 6. Qué tipos de ataque le pegan fuerte (o débil) al jefe
+# ---------------------------------------------------------------------------
+
+def tipos_contra_jefe(nombre_jefe, clima, datos):
+    """Lista de (tipo en español, multiplicador, ¿lo potencia el clima?) de más a menos eficaz."""
+    jefe = buscar_pokemon(nombre_jefe, datos)
+    potenciados = datos["clima"].get(clima, []) if clima else []
+    lista = [(TIPOS_ES.get(t, t), efectividad(t, jefe["type"], datos["efectividad"]), t in potenciados)
+             for t in datos["efectividad"]]
+    return sorted(lista, key=lambda x: -x[1])

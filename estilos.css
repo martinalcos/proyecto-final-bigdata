@@ -121,3 +121,44 @@ hr, [data-testid="stDivider"] hr { border-color: #343C7A !important; }
 [data-testid="stExpander"] details { background: rgba(32, 38, 86, 0.92); border: 2px solid #343C7A; border-radius: 18px; }
 .stApp p.pie { text-align: center; color: #9AA0D0; margin-top: 1.5rem; font-size: .95rem !important; }
 .stApp a { color: #FF7AA2; }
+
+/* ---------- Tipos que funcionan ---------- */
+.stApp p.subtitulo-tipos { font-size: 1rem !important; color: #C7CBEA; margin: .3rem 0 .5rem; }
+.tipos { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .9rem; }
+.tipo {
+  display: flex; align-items: center; gap: .4rem; background: rgba(255, 255, 255, .06);
+  border: 1px solid #343C7A; border-radius: 999px; padding: .2rem .7rem .2rem .25rem;
+}
+.tipo .simbolo {
+  width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .35);
+}
+.tipo .simbolo .material-symbols-rounded { font-size: 1.15rem; color: #fff; }
+.tipo .nombre-tipo { font-weight: 600; font-size: .95rem; color: #fff; display: flex; align-items: center; gap: .15rem; }
+.tipo .clima .material-symbols-rounded { font-size: 1rem; color: #8ED1FF; }
+.tipo .mult { font-size: .85rem; color: #FF5C8D; font-weight: 700; }
+.tipos.evitar .tipo { opacity: .55; }
+.tipos.evitar .mult { color: #9AA0D0; }
+.nota-tabla .material-symbols-rounded { font-size: 1rem; vertical-align: -3px; color: #8ED1FF; }
+
+/* ---------- Mi equipo ---------- */
+.st-key-tarjeta_equipo { margin-top: 1.2rem; }
+.stApp p.nota-equipo { font-size: 1.05rem !important; color: #C7CBEA; text-align: center; margin-bottom: .6rem; }
+.st-key-tarjeta_equipo [data-testid="stSelectbox"] div:has(> input),
+.st-key-tarjeta_equipo [data-testid="stNumberInput"] input {
+  border-radius: 14px !important;
+}
+.stApp p.veredicto { font-size: 1.1rem !important; line-height: 1.5; border-radius: 16px; padding: .8rem 1rem; margin-top: 1.9rem; }
+.stApp p.veredicto.si { background: rgba(46, 204, 113, .12); border: 1px solid #2ECC71; color: #D5F5E3; }
+.stApp p.veredicto.no { background: rgba(232, 51, 107, .15); border: 1px solid #E8336B; color: #FFC2D4; }
+.veredicto .material-symbols-rounded { vertical-align: -5px; }
+.veredicto.si .material-symbols-rounded { color: #2ECC71; }
+.veredicto.no .material-symbols-rounded { color: #FF5C8D; }
+
+/* ---------- Botón borrar filtros ---------- */
+.st-key-boton_borrar button {
+  background: linear-gradient(90deg, #3D5AFE, #B44FE0); color: #fff; border: none;
+  border-radius: 999px; font-weight: 600; margin-top: .6rem;
+}
+.st-key-boton_borrar button:hover { filter: brightness(1.15); color: #fff; border: none; }
+.st-key-boton_borrar button p { font-size: 1rem !important; }
