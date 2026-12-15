@@ -430,12 +430,25 @@ with st.container(border=True, key="tarjeta_contadores"):
 # Tabla de los 20 mejores, a todo lo ancho para que respire
 with st.container(border=True, key="tarjeta_tabla"):
     encabezado("format_list_numbered", "Los 20 mejores contadores")
+    # Interruptor: con o sin el "empujón" que la Mega del equipo le da a todo el grupo
+    con_empujon = st.toggle(
+        "Con empujón de la Mega", value=True, key="empujon_mega", disabled=not mega_equipo,
+        help="Encendido: cada Pokémon pega con el bono de la Mega del equipo (así se juega). "
+             "Apagado: cada Pokémon se calcula solo, sin bono, como en PoGoHub.",
+    )
+    tabla_top = top if (con_empujon and mega_equipo) else dps.mejores(resultados, criterio, 20)
     filas = ""
-    for i, (_, f) in enumerate(top.iterrows()):
+    for i, (_, f) in enumerate(tabla_top.iterrows()):
         estrella = " ★" if f["Élite"] else ""
         filas += (f"<tr><td>{i + 1}</td><td><b>{nombre_html(f['Atacante'])}</b></td><td>{tipos_html(f['Tipos'])}</td>"
                   f"<td>{escape(f['Ataque rápido'])}</td><td>{escape(f['Ataque cargado'])}{estrella}</td>"
                   f"<td>{f['DPS']:.1f}</td><td>{f['TDO']:.0f}</td><td>{f['Equilibrio']:.1f}</td></tr>")
+    if not mega_equipo:
+        nota_empujon = "Sin Mega en el equipo: no hay empujón."
+    elif con_empujon:
+        nota_empujon = f"Con el empujón de {escape(mega_equipo)}: así pegan en la incursión."
+    else:
+        nota_empujon = "Sin empujón: cada Pokémon calculado solo, como en PoGoHub."
     st.markdown(f"""
 <div class="tabla tabla-top">
 <table>
@@ -444,7 +457,7 @@ with st.container(border=True, key="tarjeta_tabla"):
 <tbody>{filas}</tbody>
 </table>
 </div>
-<p class="nota-tabla">Ordenados por «{criterio}». ★ = ataque élite o legado.</p>
+<p class="nota-tabla">Ordenados por «{criterio}». ★ = ataque élite o legado. {nota_empujon}</p>
 """, unsafe_allow_html=True)
 
 # ---------------------------------------------------------------------------
