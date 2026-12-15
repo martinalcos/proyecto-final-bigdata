@@ -285,22 +285,6 @@ svg.icono-mega {
   /* Columnas vacías (Mi equipo sin Pokémon elegido) no dejan huecos */
   [data-testid="stColumn"]:has(> [data-testid="stVerticalBlock"]:empty) { display: none; }
 
-  /* Mi equipo: Pokémon a todo lo ancho; nivel y oscuro en una fila; los dos ataques en otra */
-  .st-key-tarjeta_equipo [data-testid="stHorizontalBlock"]:has(.stSelectbox) { gap: .5rem .6rem; }
-  .st-key-tarjeta_equipo [data-testid="stHorizontalBlock"]:has([class*="st-key-mi_poke_"]) > [data-testid="stColumn"] {
-    min-width: calc(50% - .3rem); flex: 1 1 calc(50% - .3rem);
-  }
-  .st-key-tarjeta_equipo [data-testid="stHorizontalBlock"]:has([class*="st-key-mi_poke_"]) > [data-testid="stColumn"]:first-child {
-    min-width: 100%; flex-basis: 100%;
-  }
-  /* Orden en celular: Pokémon, nivel, oscuro, ataque rápido, ataque cargado */
-  .st-key-tarjeta_equipo [data-testid="stHorizontalBlock"]:has([class*="st-key-mi_poke_"]) > [data-testid="stColumn"]:nth-child(2) { order: 1; }
-  .st-key-tarjeta_equipo [data-testid="stHorizontalBlock"]:has([class*="st-key-mi_poke_"]) > [data-testid="stColumn"]:nth-child(5) { order: 2; }
-  .st-key-tarjeta_equipo [data-testid="stHorizontalBlock"]:has([class*="st-key-mi_poke_"]) > [data-testid="stColumn"]:nth-child(3) { order: 3; }
-  .st-key-tarjeta_equipo [data-testid="stHorizontalBlock"]:has([class*="st-key-mi_poke_"]) > [data-testid="stColumn"]:nth-child(4) { order: 4; }
-  .st-key-tarjeta_equipo [data-testid="stHorizontalBlock"]:has([class*="st-key-mi_rap_"]) {
-    border-bottom: 1px solid #343C7A; padding-bottom: .8rem; margin-bottom: .3rem;
-  }
   .stApp p.veredicto { margin-top: .6rem; }
 }
 
@@ -396,7 +380,6 @@ svg.icono-mega {
 .st-key-tarjeta_controles [data-testid="stCheckbox"] { min-height: 0; }
 /* Recomendación: los números quedan justo después del texto, sin hueco en medio */
 .st-key-tarjeta_recomendacion > [data-testid="stElementContainer"]:last-child { margin-top: 0; }
-.st-key-tarjeta_recomendacion { justify-content: space-between; }
 /* «Borrar filtros» siempre al fondo, alineado con el final de las otras tarjetas */
 .st-key-tarjeta_controles > [data-testid="stElementContainer"]:last-child { margin-top: auto; }
 /* Tipos a todo lo ancho en tableta y celular: varias columnas para no hacer una lista larguísima */
@@ -406,4 +389,43 @@ svg.icono-mega {
 @media (max-width: 640px) {
   .st-key-tarjeta_tipos .tipos { grid-template-columns: repeat(2, 1fr); }
   .st-key-tarjeta_tipos .tipo { padding: .35rem .6rem .35rem .35rem; }
+}
+
+/* Recomendación: los números ocupan el espacio que sobra (sin hueco arriba) y dejan
+   el mismo margen abajo que a los lados; cada cuadro con su contenido centrado en vertical */
+.st-key-tarjeta_recomendacion > [data-testid="stElementContainer"]:last-child {
+  flex: 1 1 auto; display: flex; flex-direction: column;
+}
+.st-key-tarjeta_recomendacion > [data-testid="stElementContainer"]:last-child > [data-testid="stMarkdown"],
+.st-key-tarjeta_recomendacion > [data-testid="stElementContainer"]:last-child [data-testid="stMarkdownContainer"] {
+  flex: 1 1 auto; display: flex; flex-direction: column;
+}
+.st-key-tarjeta_recomendacion .numeros { flex: 1 1 auto; grid-auto-rows: 1fr; margin-bottom: 1rem; }
+.st-key-tarjeta_recomendacion .separador { margin: .4rem 0 1.1rem; }
+.numero { justify-content: center; }
+
+/* Mi equipo: 6 espacios en rejilla de 3 x 2, cada uno como mini tarjeta del mismo alto */
+.st-key-tarjeta_equipo [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] [class*="st-key-ranura_"]) {
+  align-items: stretch; margin-bottom: .4rem;
+}
+.st-key-tarjeta_equipo [data-testid="stColumn"]:has(> [data-testid="stVerticalBlock"] > [data-testid="stLayoutWrapper"] > [class*="st-key-ranura_"]) > [data-testid="stVerticalBlock"] { height: 100%; }
+.st-key-tarjeta_equipo [data-testid="stLayoutWrapper"]:has(> [class*="st-key-ranura_"]) { flex: 1 1 auto; display: flex; flex-direction: column; }
+[class*="st-key-ranura_"] {
+  flex: 1 1 auto; gap: .6rem;
+  background: rgba(255, 255, 255, .03); border: 1px solid var(--borde); border-radius: 18px;
+  padding: .9rem 1rem 1rem;
+}
+[class*="st-key-ranura_"]:has(input[aria-label*="Ataque"]), [class*="st-key-ranura_"]:has([class*="st-key-mi_rap_"]) {
+  border-color: #4A5296; background: rgba(255, 255, 255, .05);
+}
+[class*="st-key-ranura_"] [data-testid="stCheckbox"] { padding-bottom: .4rem; }
+.st-key-boton_borrar_equipo { margin-top: .4rem; }
+@media (max-width: 640px) {
+  .st-key-tarjeta_equipo [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] [class*="st-key-ranura_"]) { gap: 1rem; margin-bottom: 0; }
+  /* Nivel y oscuro siguen lado a lado dentro de cada espacio */
+  [class*="st-key-ranura_"] [data-testid="stHorizontalBlock"] { flex-wrap: nowrap; }
+  [class*="st-key-ranura_"] [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] { min-width: 0 !important; flex: 1 1 0 !important; }
+}
+@media (min-width: 641px) and (max-width: 1100px) {
+  [class*="st-key-ranura_"] { padding: .8rem .8rem .9rem; }
 }

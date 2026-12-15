@@ -42,7 +42,7 @@ COLOR_TIPO = {
 }
 
 
-VACIO = "— Elige un Pokémon —"
+VACIO = "Elige un Pokémon"
 
 
 def icono(nombre):
@@ -465,37 +465,42 @@ with st.container(border=True, key="tarjeta_equipo"):
         """Primero los ataques normales y después los élite (★), cada grupo en orden alfabético."""
         normales = sorted({m for m in normales if m in validos}, key=str.casefold)
         return normales + sorted({m for m in elite if m in validos and m not in normales}, key=str.casefold)
-    elegidos = []
-    for i in range(dps.POKEMON_POR_EQUIPO):
-        c_poke, c_nivel, c_rapido, c_cargado, c_oscuro = st.columns([2.2, 1, 1.8, 1.8, 0.9],
-                                                                     vertical_alignment="bottom")
-        etiqueta = "visible" if i == 0 else "collapsed"
-        nombre = c_poke.selectbox("Pokémon", nombres_pokemon, key=f"mi_poke_{i}", label_visibility=etiqueta)
+    def ranura(i):
+        """Un espacio del equipo: Pokémon; nivel y oscuro; ataque rápido; ataque cargado."""
+        nombre = st.selectbox(f"Pokémon {i + 1}", nombres_pokemon, key=f"mi_poke_{i}")
         if nombre == VACIO:
-            continue
+            return None
         poke = dps.buscar_pokemon(nombre, datos)
+        c_nivel, c_oscuro = st.columns([1, 1], gap="small", vertical_alignment="bottom")
         nivel = c_nivel.number_input("Nivel", min_value=1.0, max_value=51.0, value=40.0, step=0.5,
-                                     key=f"mi_nivel_{i}", label_visibility=etiqueta)
+                                     key=f"mi_nivel_{i}")
+        puede_ser_oscuro = poke["pokemon_id"] in datos["oscuros"] and poke["form"] == "Normal"
+        oscuro = c_oscuro.checkbox("Oscuro", key=f"mi_osc_{i}", disabled=not puede_ser_oscuro)
         # Ataques que puede aprender (★ = élite o legado)
         rapidos = ordenar_ataques(poke["fast_moves"], poke["elite_fast_moves"], datos["rapidos"])
         cargados = ordenar_ataques(poke["charged_moves"], poke["elite_charged_moves"], datos["cargados"])
         mejor_r, mejor_c = mejores_ataques.get(nombre, (None, None))
         if not rapidos or not cargados:
-            c_rapido.caption("Sin ataques en los datos")
-            continue
+            st.caption("Sin ataques en los datos")
+            return None
         estrella = lambda m, elite: f"{m} ★" if m in elite else m
-        rapido = c_rapido.selectbox("Ataque rápido", rapidos, key=f"mi_rap_{i}_{nombre}",
-                                    index=rapidos.index(mejor_r) if mejor_r in rapidos else 0,
-                                    format_func=lambda m: estrella(m, poke["elite_fast_moves"]),
-                                    label_visibility=etiqueta)
-        cargado = c_cargado.selectbox("Ataque cargado", cargados, key=f"mi_car_{i}_{nombre}",
-                                      index=cargados.index(mejor_c) if mejor_c in cargados else 0,
-                                      format_func=lambda m: estrella(m, poke["elite_charged_moves"]),
-                                      label_visibility=etiqueta)
-        puede_ser_oscuro = poke["pokemon_id"] in datos["oscuros"] and poke["form"] == "Normal"
-        oscuro = c_oscuro.checkbox("Oscuro", key=f"mi_osc_{i}", disabled=not puede_ser_oscuro)
-        elegidos.append({"nombre": nombre, "nivel": nivel, "rapido": rapido, "cargado": cargado,
-                         "oscuro": oscuro and puede_ser_oscuro, "mega": bool(poke["mega"])})
+        rapido = st.selectbox("Ataque rápido", rapidos, key=f"mi_rap_{i}_{nombre}",
+                              index=rapidos.index(mejor_r) if mejor_r in rapidos else 0,
+                              format_func=lambda m: estrella(m, poke["elite_fast_moves"]))
+        cargado = st.selectbox("Ataque cargado", cargados, key=f"mi_car_{i}_{nombre}",
+                               index=cargados.index(mejor_c) if mejor_c in cargados else 0,
+                               format_func=lambda m: estrella(m, poke["elite_charged_moves"]))
+        return {"nombre": nombre, "nivel": nivel, "rapido": rapido, "cargado": cargado,
+                "oscuro": oscuro and puede_ser_oscuro, "mega": bool(poke["mega"])}
+
+    # Los 6 espacios en rejilla de 3 x 2 (en celular, uno debajo del otro)
+    elegidos = []
+    for fila in range(0, dps.POKEMON_POR_EQUIPO, 3):
+        for i, col in zip(range(fila, fila + 3), st.columns(3, gap="medium")):
+            with col, st.container(key=f"ranura_{i}"):
+                elegido = ranura(i)
+                if elegido:
+                    elegidos.append(elegido)
 
     # Solo se puede tener 1 Mega activa: si eligieron más, cuenta la primera
     mis_megas = [p["nombre"] for p in elegidos if p["mega"]]
