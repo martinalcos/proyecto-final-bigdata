@@ -23,7 +23,7 @@ from iconos_tipos import svg_tipo
 # ✏️ Cambien esto por sus nombres completos
 INTEGRANTES = ["Martin Alcocer", "Melissa Díaz"]
 
-st.set_page_config(page_title="DPS Raid Planner", page_icon="⚔️", layout="wide")
+st.set_page_config(page_title="DPS Raid Planner", page_icon=":material/swords:", layout="wide")
 
 # Diseño: se lee el archivo estilos.css y se aplica a toda la página
 CSS = (Path(__file__).resolve().parent / "estilos.css").read_text(encoding="utf-8")
@@ -193,7 +193,7 @@ st.markdown(f"""
   <div class="cabecera-derecha">
     <p class="descripcion">Para grupos pequeños de jugadores que quieren ganar incursiones con la menor
     cantidad de personas. Criterio: más daño por segundo sin caer demasiado rápido.</p>
-    <a class="boton-degradado" href="#datos">Datos y limitaciones ↓</a>
+    <a class="boton-degradado" href="#datos">Datos y limitaciones{icono("arrow_downward")}</a>
   </div>
 </div>
 <p class="pregunta">¿Qué Pokémon llevar a la incursión y cuántos jugadores hacen falta?</p>
@@ -209,23 +209,23 @@ with col_controles:
         encabezado("tune", "Arma tu incursión")
 
         with st.container(key="selector_rosa"):
-            # Primero las incursiones vigentes (con ⭐), después cualquier Pokémon.
+            # Primero las incursiones vigentes (con ●), después cualquier Pokémon.
             # Si no se pudo consultar ninguna fuente, se usa la lista de PoGoAPI.
             vigentes = cargar_vigentes()
             if vigentes:
                 jefes_hoy = vigentes["jefes"]
-                ayuda_jefe = (f"⭐ = incursiones vigentes según {vigentes['fuente']} "
+                ayuda_jefe = (f"● = incursiones vigentes según {vigentes['fuente']} "
                               f"(consultado el {vigentes['fecha']}). También puedes escribir cualquier Pokémon.")
             else:
                 jefes_hoy = [dict(j, oscuro=False) for j in datos["jefes_actuales"]]
-                ayuda_jefe = "⭐ = jefes según PoGoAPI (puede estar atrasado). También puedes escribir cualquier Pokémon."
+                ayuda_jefe = "● = jefes según PoGoAPI (puede estar atrasado). También puedes escribir cualquier Pokémon."
             orden_niveles = list(dps.NIVELES_INCURSION)[::-1]  # de la más difícil a la más fácil
             jefes_hoy = sorted(jefes_hoy, key=lambda j: (orden_niveles.index(j["nivel"]), j["oscuro"], j["nombre"]))
 
             opciones_jefe = {}
             for j in jefes_hoy:
                 oscuro = " oscuro" if j["oscuro"] else ""
-                opciones_jefe[f"⭐ {j['nombre']}{oscuro} · {j['nivel']}"] = (j["nombre"], j["nivel"])
+                opciones_jefe[f"● {j['nombre']}{oscuro} · {j['nivel']}"] = (j["nombre"], j["nivel"])
             for nombre, nivel_jefe in sorted(zip(datos["pokemon"]["nombre"], datos["pokemon"]["nivel_jefe"])):
                 opciones_jefe[nombre] = (nombre, nivel_jefe)
             lista_jefes = list(opciones_jefe)
@@ -323,7 +323,7 @@ Con un equipo de los 6 mejores a nivel {nivel_atacantes}, hacen falta al menos
 
     # Tipos de ataque que funcionan (y los que hay que evitar) contra el jefe
     with st.container(border=True, key="tarjeta_tipos"):
-        encabezado("bolt", "Tipos que funcionan")
+        encabezado("target", "Tipos que funcionan")
         tipos = dps.tipos_contra_jefe(nombre_jefe, dps.CLIMAS[clima_es], datos)
 
         def insignias(lista):
@@ -355,7 +355,7 @@ Con un equipo de los 6 mejores a nivel {nivel_atacantes}, hacen falta al menos
 with col_resultados:
     with st.container(border=True, key="tarjeta_grafica"):
         st.markdown(f"""
-<div class="titulo-grafica">{icono("groups")}<div>
+<div class="titulo-grafica">{icono("scatter_plot")}<div>
   <h3>Rapidez contra aguante de los mejores contadores</h3>
   <p>Arriba a la derecha están los ideales: pegan rápido (DPS) y aguantan (TDO).
   Los 6 de color forman el equipo recomendado.</p>
@@ -545,7 +545,7 @@ with col_datos:
         st.markdown(f"""
 - **Estadísticas, ataques, tipos y clima:** [PoGoAPI](https://pogoapi.net), datos de la
   comunidad obtenidos del juego. Descargados el **{fecha_datos}**.
-- **Incursiones vigentes (⭐ en el selector):** [Pokebase](https://pokebase.app/pokemon-go/raids); si no
+- **Incursiones vigentes (● en el selector):** [Pokebase](https://pokebase.app/pokemon-go/raids); si no
   responde, [Serebii](https://www.serebii.net/pokemongo/raidbattles.shtml). Se consultan cada 6 horas.
 - **Megaevoluciones que ya salieron (estadísticas y tipos):** [DialgaDex](https://www.dialgadex.com),
   de su base pública [pokemon-resources](https://github.com/mgrann03/pokemon-resources).

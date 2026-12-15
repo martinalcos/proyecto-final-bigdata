@@ -14,6 +14,24 @@
   font-family: 'Outfit', sans-serif;
 }
 [data-testid="stHeader"] { background: transparent; }
+
+/* Escala única de tamaños y colores de texto (todo el CSS usa estas variables).
+   Colores revisados contra el fondo de las tarjetas: texto normal >= 4.5:1, texto grande >= 3:1 (WCAG AA). */
+:root {
+  --texto-xs: .78rem;     /* notas chicas, «límite 300 s» */
+  --texto-sm: .875rem;    /* tablas, etiquetas de los cuadros, notas */
+  --texto-base: 1rem;     /* texto normal, controles, avisos */
+  --texto-md: 1.125rem;   /* descripción y pregunta del encabezado */
+  --texto-lg: 1.25rem;    /* recomendación */
+  --titulo-tarjeta: 1.4rem;
+  --color-texto: #FFFFFF;
+  --color-suave: #C7CBEA;   /* texto secundario (11:1) */
+  --color-tenue: #A9AED8;   /* texto terciario y notas chicas (6.5:1) */
+  --color-icono: #8E95C9;   /* íconos junto a títulos (no es texto) */
+  --rosa: #FF5C8D;          /* números y texto grande */
+  --rosa-claro: #FF85AA;    /* texto rosa chico (5.6:1) */
+  --borde: #343C7A;
+}
 .block-container { padding-top: 2.2rem; max-width: 1500px; }
 
 /* Regla de tamaños: un ícono junto a texto mide 1.2-1.3 veces el texto (en «em», así crece con él);
@@ -34,16 +52,18 @@
 }
 .titulo h1 { font-size: 3.6rem; font-weight: 700; margin: 0; padding: 0; color: #fff; letter-spacing: -1px; }
 .cabecera-derecha { flex: 1; min-width: 320px; max-width: 760px; display: flex; flex-direction: column; align-items: flex-end; gap: .7rem; }
-.stApp p.descripcion { font-size: 1.15rem !important; line-height: 1.45; color: #E6E8F7; margin: 0; }
+.stApp p.descripcion { font-size: var(--texto-md) !important; line-height: 1.45; color: #E6E8F7; margin: 0; }
 .boton-degradado {
   background: linear-gradient(90deg, #3D5AFE, #B44FE0); color: #fff !important; text-decoration: none !important;
-  padding: .45rem 1.6rem; border-radius: 999px; font-weight: 600; font-size: .95rem;
+  padding: .45rem 1.6rem; border-radius: 999px; font-weight: 600; font-size: var(--texto-sm);
+  display: inline-flex; align-items: center; gap: .3em;
 }
+.boton-degradado .material-symbols-rounded { font-size: 1.25em; }
 .boton-degradado:hover { filter: brightness(1.15); }
-.stApp p.nota-mega { font-size: 1rem !important; line-height: 1.45; color: #E6E8F7; background: rgba(180, 79, 224, .14);
+.stApp p.nota-mega { font-size: var(--texto-base) !important; line-height: 1.45; color: #E6E8F7; background: rgba(180, 79, 224, .14);
   border: 1px solid #B44FE0; border-radius: 14px; padding: .6rem .8rem; margin-top: .6rem; }
 
-.stApp p.pregunta { font-size: 1.2rem !important; font-weight: 500; color: #F28AAE; margin: .4rem 0 1.2rem; }
+.stApp p.pregunta { font-size: var(--texto-md) !important; font-weight: 500; color: var(--rosa-claro); margin: .4rem 0 1.2rem; }
 
 /* ---------- Tarjetas ---------- */
 [class*="st-key-tarjeta_"] {
@@ -57,14 +77,15 @@
 }
 .encabezado span:last-child {
   font-family: 'Outfit', sans-serif; font-weight: 600;
-  font-size: 1.5rem; letter-spacing: -.2px; color: #fff;
+  font-size: var(--titulo-tarjeta); letter-spacing: -.2px; color: var(--color-texto);
 }
-.encabezado .material-symbols-rounded { font-size: 2rem; color: #8E95C9; }
+.encabezado .material-symbols-rounded { font-size: 1.3em; color: var(--color-icono); }
+.encabezado { font-size: var(--titulo-tarjeta); }
 hr, [data-testid="stDivider"] hr { border-color: #343C7A !important; }
 
 /* ---------- Controles ---------- */
-.stApp label p { font-size: 1.1rem !important; color: #fff !important; }
-[data-testid="stWidgetLabel"] [data-testid="stIconMaterial"] { color: #8E95C9; font-size: 1.4rem; }
+.stApp label p { font-size: var(--texto-base) !important; color: var(--color-texto) !important; }
+[data-testid="stWidgetLabel"] span[role="img"] { color: var(--color-icono); font-size: 1.25em; vertical-align: -.2em !important; margin-right: .1em; }
 .st-key-selector_rosa [data-testid="stSelectbox"] div:has(> input) {
   background: #7A1B5A !important; border-color: #7A1B5A !important; border-radius: 999px !important;
 }
@@ -72,13 +93,14 @@ hr, [data-testid="stDivider"] hr { border-color: #343C7A !important; }
   background: #0E6699 !important; border-color: #0E6699 !important; border-radius: 999px !important;
 }
 [data-testid="stSelectbox"] svg { color: #fff; }
-[data-testid="stRadio"] label p, [data-testid="stCheckbox"] label p { font-size: 1.05rem !important; }
+[data-testid="stRadio"] label p, [data-testid="stCheckbox"] label p { font-size: var(--texto-base) !important; }
+[data-baseweb="select"] div, [data-testid="stNumberInput"] input { font-size: var(--texto-sm); }
 
 /* ---------- Recomendación y números ---------- */
-.stApp p.recomendacion { font-size: 1.3rem !important; line-height: 1.55; color: #fff; }
+.stApp p.recomendacion { font-size: var(--texto-lg) !important; line-height: 1.55; color: #fff; }
 .recomendacion b { font-weight: 700; }
-.rosa { color: #FF5C8D; }
-.stApp p.aviso { background: rgba(232, 51, 107, .15); border: 1px solid #E8336B; border-radius: 14px; padding: .6rem .8rem; color: #FFC2D4; }
+.rosa { color: var(--rosa); }
+.stApp p.aviso { background: rgba(232, 51, 107, .15); border: 1px solid #E8336B; border-radius: 14px; padding: .6rem .8rem; color: #FFC2D4; font-size: var(--texto-base) !important; }
 .aviso .material-symbols-rounded { font-size: 1.25em; vertical-align: -.22em; }
 .separador { border: none; border-top: 2px solid #343C7A; margin: 1.2rem 0 1.4rem; }
 .numeros { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; }
@@ -92,9 +114,9 @@ hr, [data-testid="stDivider"] hr { border-color: #343C7A !important; }
 .numero.destacado { border-color: #E8336B; background: rgba(232, 51, 107, .08); }
 .numero .etiqueta {
   display: flex; align-items: flex-start; gap: .35em;
-  font-size: .9rem; color: #C7CBEA; line-height: 1.3;
+  font-size: var(--texto-sm); color: var(--color-suave); line-height: 1.3;
 }
-.numero .etiqueta .material-symbols-rounded { font-size: 1.25em; color: #8E95C9; margin-top: -.05em; }
+.numero .etiqueta .material-symbols-rounded { font-size: 1.25em; color: var(--color-icono); margin-top: -.05em; }
 .numero.destacado .etiqueta .material-symbols-rounded { color: #FF5C8D; }
 /* El número se ajusta al ancho del cuadro para que «15,000» nunca toque el borde */
 .numero .valor {
@@ -102,13 +124,14 @@ hr, [data-testid="stDivider"] hr { border-color: #343C7A !important; }
   line-height: 1.05; white-space: nowrap; font-variant-numeric: tabular-nums; letter-spacing: -.5px;
 }
 .numero .unidad { font-size: .5em; font-weight: 500; color: #F28AAE; margin-left: .15em; }
-.numero small { display: block; color: #8E95C9; font-size: .78rem; margin-top: .2rem; line-height: 1.3; }
+.numero small { display: block; color: var(--color-tenue); font-size: var(--texto-xs); margin-top: .2rem; line-height: 1.3; }
 
 /* ---------- Gráfica ---------- */
 .titulo-grafica { display: flex; gap: .8rem; align-items: flex-start; }
-.titulo-grafica .material-symbols-rounded { font-size: 1.9rem; color: #8E95C9; }
-.titulo-grafica h3 { font-size: 1.45rem; font-weight: 500; margin: 0; padding: 0; color: #fff; }
-.stApp .titulo-grafica p { font-size: .95rem !important; color: #9AA0D0; margin: .3rem 0 0; }
+.titulo-grafica { font-size: var(--titulo-tarjeta); }
+.titulo-grafica .material-symbols-rounded { font-size: 1.3em; color: var(--color-icono); }
+.titulo-grafica h3 { font-size: var(--titulo-tarjeta); font-weight: 600; letter-spacing: -.2px; margin: 0; padding: 0; color: var(--color-texto); line-height: 1.25; }
+.stApp .titulo-grafica p { font-size: var(--texto-sm) !important; color: var(--color-tenue); margin: .3rem 0 0; }
 
 /* ---------- Mejores contadores ---------- */
 .contadores { display: flex; justify-content: space-between; gap: .4rem; flex-wrap: nowrap; margin: .3rem 0 1.2rem; }
@@ -121,28 +144,29 @@ hr, [data-testid="stDivider"] hr { border-color: #343C7A !important; }
 .circulo .lugar { font-size: .8rem; font-weight: 600; opacity: .9; }
 .circulo .dps { font-size: 1.3rem; font-weight: 700; line-height: 1.1; }
 .circulo .mini { font-size: .7rem; font-weight: 600; opacity: .9; }
-.contador .nombre { font-weight: 600; font-size: .95rem; margin-top: .45rem; color: #fff; line-height: 1.2; }
-.contador .ataques { font-size: .75rem; color: #9AA0D0; line-height: 1.25; }
+.contador .nombre { font-weight: 600; font-size: var(--texto-sm); margin-top: .45rem; color: #fff; line-height: 1.2; }
+.contador .ataques { font-size: var(--texto-xs); color: var(--color-tenue); line-height: 1.25; }
 
 /* ---------- Tabla (transparente) ---------- */
 .tabla { background: rgba(32, 38, 86, 0.92); border: 2px solid #343C7A; border-radius: 20px; max-height: 330px; overflow-y: auto; }
-.tabla table { width: 100%; border-collapse: collapse; color: #fff; font-size: .9rem; margin: 0; border: none; }
+.tabla table { width: 100%; border-collapse: collapse; color: #fff; font-size: var(--texto-sm); margin: 0; border: none; }
 .tabla th {
-  position: sticky; top: 0; background: #262E66; color: #C7CBEA; font-weight: 600;
+  position: sticky; top: 0; background: #262E66; color: var(--color-suave); font-weight: 600;
   text-align: left; padding: .6rem .6rem; border: none; border-bottom: 2px solid #343C7A;
 }
 .tabla td { padding: .5rem .6rem; border: none; border-top: 1px solid #2E3672; color: #E6E8F7; }
 .tabla tr:hover td { background: rgba(232, 51, 107, .08); }
-.tabla tr:nth-child(-n+6) td:first-child { color: #FF5C8D; font-weight: 700; }
-.stApp p.nota-tabla { font-size: .85rem !important; color: #9AA0D0; margin-top: .4rem; }
+.tabla tr:nth-child(-n+6) td:first-child { color: var(--rosa-claro); font-weight: 700; }
+.stApp p.nota-tabla { font-size: var(--texto-sm) !important; color: var(--color-tenue); margin-top: .4rem; }
 
 /* ---------- Pie y otros ---------- */
 [data-testid="stExpander"] details { background: rgba(32, 38, 86, 0.92); border: 2px solid #343C7A; border-radius: 18px; }
-.stApp p.pie { text-align: center; color: #9AA0D0; margin-top: 1.5rem; font-size: .95rem !important; }
-.stApp a { color: #FF7AA2; }
+[data-testid="stExpander"] summary p { font-size: var(--texto-base) !important; font-weight: 600; }
+.stApp p.pie { text-align: center; color: var(--color-tenue); margin-top: 1.5rem; font-size: var(--texto-sm) !important; }
+.stApp a { color: var(--rosa-claro); }
 
 /* ---------- Tipos que funcionan ---------- */
-.stApp p.subtitulo-tipos { font-size: 1rem !important; color: #C7CBEA; margin: .3rem 0 .5rem; }
+.stApp p.subtitulo-tipos { font-size: var(--texto-base) !important; color: var(--color-suave); margin: .3rem 0 .5rem; }
 .tipos { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .9rem; }
 .tipo {
   display: flex; align-items: center; gap: .4rem; background: rgba(255, 255, 255, .06);
@@ -153,21 +177,24 @@ hr, [data-testid="stDivider"] hr { border-color: #343C7A !important; }
   box-shadow: 0 2px 6px rgba(0, 0, 0, .35);
 }
 .tipo .simbolo svg.icono-tipo { width: 70%; height: 70%; }
-.tipo .nombre-tipo { font-weight: 600; font-size: .95rem; color: #fff; display: flex; align-items: center; gap: .15rem; }
-.tipo .clima .material-symbols-rounded { font-size: 1rem; color: #8ED1FF; }
-.tipo .mult { font-size: .85rem; color: #FF5C8D; font-weight: 700; }
-.tipos.evitar .tipo { opacity: .55; }
-.tipos.evitar .mult { color: #9AA0D0; }
+.tipo .nombre-tipo { font-weight: 600; font-size: var(--texto-sm); color: #fff; display: flex; align-items: center; gap: .15rem; }
+.tipo .clima .material-symbols-rounded { font-size: 1.2em; color: #8ED1FF; }
+.tipo .mult { font-size: var(--texto-sm); color: var(--rosa-claro); font-weight: 700; }
+/* «Evitar»: apagados con colores propios (no con opacidad, que bajaba el contraste del texto) */
+.tipos.evitar .tipo { background: rgba(255, 255, 255, .025); }
+.tipos.evitar .simbolo { filter: saturate(.55) brightness(.85); }
+.tipos.evitar .nombre-tipo { color: var(--color-suave); font-weight: 500; }
+.tipos.evitar .mult { color: var(--color-tenue); font-weight: 600; }
 .nota-tabla .material-symbols-rounded { font-size: 1.2em; vertical-align: -.2em; color: #8ED1FF; }
 
 /* ---------- Mi equipo ---------- */
 .st-key-tarjeta_equipo { margin-top: 1.2rem; }
-.stApp p.nota-equipo { font-size: 1.05rem !important; color: #C7CBEA; text-align: center; margin-bottom: .6rem; }
+.stApp p.nota-equipo { font-size: var(--texto-base) !important; color: var(--color-suave); text-align: center; margin-bottom: .6rem; }
 .st-key-tarjeta_equipo [data-testid="stSelectbox"] div:has(> input),
 .st-key-tarjeta_equipo [data-testid="stNumberInput"] input {
   border-radius: 14px !important;
 }
-.stApp p.veredicto { font-size: 1.1rem !important; line-height: 1.5; border-radius: 16px; padding: .8rem 1rem; margin-top: 1.9rem; }
+.stApp p.veredicto { font-size: var(--texto-base) !important; line-height: 1.5; border-radius: 16px; padding: .8rem 1rem; margin-top: 1.9rem; }
 .stApp p.veredicto.si { background: rgba(46, 204, 113, .12); border: 1px solid #2ECC71; color: #D5F5E3; }
 .stApp p.veredicto.no { background: rgba(232, 51, 107, .15); border: 1px solid #E8336B; color: #FFC2D4; }
 .veredicto .material-symbols-rounded { font-size: 1.25em; vertical-align: -.22em; }
@@ -180,7 +207,7 @@ hr, [data-testid="stDivider"] hr { border-color: #343C7A !important; }
   border-radius: 999px; font-weight: 600; margin-top: .6rem;
 }
 .st-key-boton_borrar button:hover, .st-key-boton_borrar_equipo button:hover { filter: brightness(1.15); color: #fff; border: none; }
-.st-key-boton_borrar button p, .st-key-boton_borrar_equipo button p { font-size: 1rem !important; }
+.st-key-boton_borrar button p, .st-key-boton_borrar_equipo button p { font-size: var(--texto-base) !important; }
 
 .st-key-boton_borrar_equipo { display: flex; justify-content: flex-end; }
 .st-key-boton_borrar_equipo button { padding: .3rem 1.4rem; }
@@ -188,7 +215,7 @@ hr, [data-testid="stDivider"] hr { border-color: #343C7A !important; }
 /* «Oscuro» debajo del nombre del Pokémon */
 .etiqueta-oscuro {
   display: inline-flex; align-items: center; gap: .2em;
-  font-size: 1em; font-weight: 500; color: #B9A2F0;
+  font-size: 1em; font-weight: 500; color: #C2AEF5;
 }
 svg.icono-oscuro { width: 1.2em; height: 1.2em; color: #C99BF0; flex-shrink: 0; }
 svg.icono-mega {
@@ -213,20 +240,13 @@ svg.icono-mega {
   .titulo h1 { font-size: 2.2rem; letter-spacing: -.5px; }
   .cabecera { gap: 1rem; }
   .cabecera-derecha { min-width: 0; }
-  .stApp p.descripcion { font-size: 1rem !important; }
-  .stApp p.pregunta { font-size: 1.05rem !important; }
+  :root { --texto-md: 1rem; --texto-lg: 1.1rem; --titulo-tarjeta: 1.25rem; }
 
   /* Tarjetas con menos relleno y títulos más chicos */
   [class*="st-key-tarjeta_"] { padding: 1rem .9rem !important; border-radius: 22px !important; }
-  .encabezado span:last-child { font-size: 1.3rem; }
-  .encabezado .material-symbols-rounded { font-size: 1.7rem; }
-  .titulo-grafica h3 { font-size: 1.2rem; }
-  .titulo-grafica .material-symbols-rounded { font-size: 1.6rem; }
   [data-testid="stDivider"] hr, [data-testid="stMarkdownContainer"] hr { margin: .8rem 0 !important; }
 
-  .stApp p.recomendacion { font-size: 1.1rem !important; }
   .numero { padding: .75rem .8rem .8rem; }
-  .numero .etiqueta { font-size: .84rem; }
 
   /* Mejores contadores: 3 por fila en vez de 6 encimados */
   .contadores { flex-wrap: wrap; justify-content: center; row-gap: 1rem; }
@@ -235,7 +255,7 @@ svg.icono-mega {
 
   /* Tablas: letra más chica; se deslizan de lado si no caben */
   .tabla { max-height: 420px; -webkit-overflow-scrolling: touch; }
-  .tabla table { font-size: .82rem; }
+  .tabla table { font-size: .82rem; }  /* un poco menos que --texto-sm para que quepan más columnas */
   .tabla th, .tabla td { padding: .45rem .45rem; }
   .tabla td:first-child, .tabla th:first-child { padding-left: .7rem; }
 
