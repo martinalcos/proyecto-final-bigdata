@@ -1,13 +1,38 @@
 {
   "jefes": [
     {
-      "nombre": "Cobalion",
-      "nivel": "5 estrellas (legendaria)",
+      "nombre": "Sableye",
+      "nivel": "1 estrella",
       "oscuro": false
     },
     {
-      "nombre": "Heatran",
-      "nivel": "5 estrellas (legendaria)",
+      "nombre": "Meditite",
+      "nivel": "1 estrella",
+      "oscuro": false
+    },
+    {
+      "nombre": "Timburr",
+      "nivel": "1 estrella",
+      "oscuro": false
+    },
+    {
+      "nombre": "Yamask",
+      "nivel": "1 estrella",
+      "oscuro": false
+    },
+    {
+      "nombre": "Wobbuffet",
+      "nivel": "3 estrellas",
+      "oscuro": false
+    },
+    {
+      "nombre": "Chimecho",
+      "nivel": "3 estrellas",
+      "oscuro": false
+    },
+    {
+      "nombre": "Braviary (Hisuian)",
+      "nivel": "3 estrellas",
       "oscuro": false
     },
     {
@@ -21,12 +46,12 @@
       "oscuro": false
     },
     {
-      "nombre": "Regidrago",
+      "nombre": "Heatran",
       "nivel": "5 estrellas (legendaria)",
       "oscuro": false
     },
     {
-      "nombre": "Regieleki",
+      "nombre": "Cobalion",
       "nivel": "5 estrellas (legendaria)",
       "oscuro": false
     },
@@ -41,37 +66,42 @@
       "oscuro": false
     },
     {
+      "nombre": "Regieleki",
+      "nivel": "5 estrellas (legendaria)",
+      "oscuro": false
+    },
+    {
+      "nombre": "Regidrago",
+      "nivel": "5 estrellas (legendaria)",
+      "oscuro": false
+    },
+    {
       "nombre": "Mega Gengar",
       "nivel": "Mega",
       "oscuro": false
     },
     {
-      "nombre": "Dialga",
-      "nivel": "5 estrellas (legendaria)",
+      "nombre": "Dratini",
+      "nivel": "1 estrella",
       "oscuro": true
     },
     {
-      "nombre": "Garchomp",
-      "nivel": "3 estrellas",
-      "oscuro": false
+      "nombre": "Cacnea",
+      "nivel": "1 estrella",
+      "oscuro": true
     },
     {
-      "nombre": "Raichu",
-      "nivel": "3 estrellas",
-      "oscuro": false
-    },
-    {
-      "nombre": "Rillaboom",
-      "nivel": "3 estrellas",
-      "oscuro": false
-    },
-    {
-      "nombre": "Lapras",
-      "nivel": "3 estrellas",
+      "nombre": "Inkay",
+      "nivel": "1 estrella",
       "oscuro": true
     },
     {
       "nombre": "Onix",
+      "nivel": "3 estrellas",
+      "oscuro": true
+    },
+    {
+      "nombre": "Lapras",
       "nivel": "3 estrellas",
       "oscuro": true
     },
@@ -81,37 +111,12 @@
       "oscuro": true
     },
     {
-      "nombre": "Bagon",
-      "nivel": "1 estrella",
-      "oscuro": false
-    },
-    {
-      "nombre": "Frigibax",
-      "nivel": "1 estrella",
-      "oscuro": false
-    },
-    {
-      "nombre": "Litten",
-      "nivel": "1 estrella",
-      "oscuro": false
-    },
-    {
-      "nombre": "Cacnea",
-      "nivel": "1 estrella",
-      "oscuro": true
-    },
-    {
-      "nombre": "Dratini",
-      "nivel": "1 estrella",
-      "oscuro": true
-    },
-    {
-      "nombre": "Inkay",
-      "nivel": "1 estrella",
+      "nombre": "Dialga",
+      "nivel": "5 estrellas (legendaria)",
       "oscuro": true
     }
   ],
-  "fuente": "Pokebase",
-  "url": "https://pokebase.app/pokemon-go/raids",
-  "fecha": "2026-12-14"
+  "fuente": "LeekDuck",
+  "url": "https://leekduck.com/raid-bosses/",
+  "fecha": "2026-12-15"
 }

@@ -27,7 +27,7 @@ streamlit run app.py                  # abre la app en http://localhost:8501
 |---|---|
 | `app.py` | La página: controles, recomendación, gráfica, tabla, fuentes y limitaciones |
 | `dps.py` | Todas las fórmulas: daño, DPS, TDO y jugadores mínimos |
-| `incursiones.py` | Consulta las incursiones vigentes (Pokebase, o Serebii si falla) |
+| `incursiones.py` | Consulta las incursiones vigentes (LeekDuck; si falla, Serebii o Pokebase) |
 | `consultas/descargar_datos.py` | Descarga los datos de PoGoAPI a `data/` |
 | `consultas/descargar_megas.py` | Descarga las Megaevoluciones que ya salieron (DialgaDex) a `data/megas.json` |
 | `consultas/verificar_cifras.py` | Imprime las cifras de un jefe para comprobarlas |
@@ -49,9 +49,9 @@ Las dos revisan el trabajo de la otra para poder explicar todo en la defensa.
 - DialgaDex (https://www.dialgadex.com, base pública https://github.com/mgrann03/pokemon-resources):
   Megaevoluciones y Regresiones Primigenias que ya salieron. Fecha en `data/megas.json`.
   El equipo lleva máximo 1 Mega, porque cada jugador solo puede tener 1 activa.
-- Pokebase (https://pokebase.app/pokemon-go/raids) y, de respaldo, Serebii
-  (https://www.serebii.net/pokemongo/raidbattles.shtml): incursiones vigentes. La app las consulta cada
-  6 horas y guarda la última lista en `data/jefes_vigentes.json` por si no hay internet.
+- LeekDuck (https://leekduck.com/raid-bosses/) y, de respaldo, Serebii
+  (https://www.serebii.net/pokemongo/raidbattles.shtml) y Pokebase (https://pokebase.app/pokemon-go/raids):
+  incursiones vigentes. La app las consulta cada hora y guarda la última lista en `data/jefes_vigentes.json` por si no hay internet.
 - Bulbapedia, *Raid Battle (GO)*: vida, multiplicador y tiempo de cada nivel de incursión.
 - Pokémon GO Hub (https://db.pokemongohub.net): referencia para comparar resultados.
 Melissa conectada

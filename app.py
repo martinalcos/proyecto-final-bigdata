@@ -165,9 +165,9 @@ def cargar():
     return dps.cargar_datos()
 
 
-@st.cache_data(ttl=6 * 60 * 60, show_spinner="Buscando las incursiones vigentes…")
+@st.cache_data(ttl=60 * 60, show_spinner="Buscando las incursiones vigentes…")
 def cargar_vigentes():
-    """Jefes de incursión de hoy (Pokebase, o Serebii si falla). Se vuelve a consultar cada 6 horas."""
+    """Jefes de incursión de hoy (LeekDuck; si falla, Serebii o Pokebase). Se vuelve a consultar cada hora."""
     return incursiones.jefes_vigentes(frozenset(cargar()["pokemon"]["nombre"]))
 
 
@@ -590,8 +590,9 @@ with col_datos:
         st.markdown(f"""
 - **Estadísticas, ataques, tipos y clima:** [PoGoAPI](https://pogoapi.net), datos de la
   comunidad obtenidos del juego. Descargados el **{fecha_datos}**.
-- **Incursiones vigentes (● en el selector):** [Pokebase](https://pokebase.app/pokemon-go/raids); si no
-  responde, [Serebii](https://www.serebii.net/pokemongo/raidbattles.shtml). Se consultan cada 6 horas.
+- **Incursiones vigentes (● en el selector):** [LeekDuck](https://leekduck.com/raid-bosses/); si no
+  responde, [Serebii](https://www.serebii.net/pokemongo/raidbattles.shtml) o
+  [Pokebase](https://pokebase.app/pokemon-go/raids). Se consultan cada hora.
 - **Megaevoluciones que ya salieron (estadísticas y tipos):** [DialgaDex](https://www.dialgadex.com),
   de su base pública [pokemon-resources](https://github.com/mgrann03/pokemon-resources).
 - **Vida, multiplicador y tiempo de cada nivel de incursión:** Bulbapedia, *Raid Battle (GO)*.

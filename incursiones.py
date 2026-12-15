@@ -5,9 +5,11 @@ PoGoAPI tiene estadísticas y ataques confiables, pero su lista de jefes
 "actuales" lleva años sin actualizarse. Por eso las incursiones vigentes se
 consultan en fuentes complementarias, en este orden:
 
-1. Pokebase (https://pokebase.app/pokemon-go/raids)
+1. LeekDuck (https://leekduck.com/raid-bosses/): se actualiza el mismo día de
+   cada rotación y distingue formas regionales (p. ej. Braviary de Hisui).
 2. Serebii (https://www.serebii.net/pokemongo/raidbattles.shtml)
-3. La última lista que sí se pudo descargar (data/jefes_vigentes.json)
+3. Pokebase (https://pokebase.app/pokemon-go/raids): a veces tarda en cambiar.
+4. La última lista que sí se pudo descargar (data/jefes_vigentes.json)
 
 Si ninguna funciona, la app usa la lista de PoGoAPI.
 """
@@ -20,6 +22,7 @@ from pathlib import Path
 
 import requests
 
+URL_LEEKDUCK = "https://leekduck.com/raid-bosses/"
 URL_POKEBASE = "https://pokebase.app/pokemon-go/raids"
 URL_SEREBII = "https://www.serebii.net/pokemongo/raidbattles.shtml"
 CABECERAS = {"User-Agent": "Mozilla/5.0 (proyecto escolar DPS Raid Planner)"}
@@ -105,6 +108,27 @@ def _descargar(url):
     return respuesta.text
 
 
+def _leer_leekduck():
+    pagina = _descargar(URL_LEEKDUCK)
+    inicio = pagina.find('class="raid-bosses"')
+    if inicio < 0:
+        raise ValueError("LeekDuck cambió su página")
+    jefes, seccion, oscuras = [], None, False
+    patron = r'<h2>([^<]+)</h2>|<h2 class="header[^"]*" data-tier="([^"]+)"|<p class="name[^"]*">([^<]+)</p>'
+    for m in re.finditer(patron, pagina[inicio:]):
+        titulo, nivel, nombre = m.groups()
+        if titulo:
+            if "shadow" not in titulo.lower():
+                break  # después de las incursiones oscuras ya no hay jefes
+            oscuras = True
+        elif nivel:
+            nivel = nivel.strip().lower().replace(" ", "-")
+            seccion = ("shadow-" if oscuras else "") + (f"tier-{nivel}" if nivel.isdigit() else nivel)
+        elif nombre and seccion:
+            jefes.append((html.unescape(nombre.strip()), seccion))
+    return jefes
+
+
 def _leer_pokebase():
     pagina = _descargar(URL_POKEBASE)
     secciones = list(re.finditer(r'id="((?:shadow-)?tier-\d|mega[a-z-]*|elite[a-z-]*|primal[a-z-]*|up-next)"', pagina))
@@ -140,8 +164,9 @@ def _leer_serebii():
 
 
 FUENTES = [
-    ("Pokebase", URL_POKEBASE, _leer_pokebase),
+    ("LeekDuck", URL_LEEKDUCK, _leer_leekduck),
     ("Serebii", URL_SEREBII, _leer_serebii),
+    ("Pokebase", URL_POKEBASE, _leer_pokebase),
 ]
 
 
@@ -163,7 +188,7 @@ def _convertir(crudos, nombres_validos):
 
 def jefes_vigentes(nombres_validos):
     """
-    Regresa {"jefes": [...], "fuente": "Pokebase", "url": ..., "fecha": "2026-12-14"}
+    Regresa {"jefes": [...], "fuente": "LeekDuck", "url": ..., "fecha": "2026-12-14"}
     o None si no hay ninguna lista (ni en internet ni guardada).
     """
     for fuente, url, leer in FUENTES:
