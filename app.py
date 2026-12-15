@@ -18,6 +18,7 @@ import streamlit as st
 
 import dps
 import incursiones
+from iconos_tipos import svg_tipo
 
 # ✏️ Cambien esto por sus nombres completos
 INTEGRANTES = ["Martin Alcocer", "Melissa Díaz"]
@@ -41,14 +42,6 @@ COLOR_TIPO = {
 }
 
 
-# Símbolos genéricos (Google Material Symbols) para cada tipo
-ICONO_TIPO = {
-    "Normal": "radio_button_unchecked", "Lucha": "sports_mma", "Volador": "air", "Veneno": "science",
-    "Tierra": "landscape", "Roca": "terrain", "Bicho": "bug_report", "Fantasma": "visibility_off",
-    "Acero": "shield", "Fuego": "local_fire_department", "Agua": "water_drop", "Planta": "eco",
-    "Eléctrico": "bolt", "Psíquico": "psychology", "Hielo": "ac_unit", "Dragón": "cyclone",
-    "Siniestro": "dark_mode", "Hada": "auto_awesome",
-}
 VACIO = "— Elige un Pokémon —"
 
 
@@ -82,17 +75,28 @@ def icono_oscuro():
 
 
 def icono_mega():
-    """Ícono Mega (hélice en S con franjas), dibujado en SVG. Toma el color del texto (currentColor)."""
+    """Ícono Mega (hélice en S con tres franjas), dibujado en SVG. Toma el color del texto (currentColor)."""
     id_mascara = f"mascara-mega-{next(_contador_mega)}"
+    franjas = "".join(f'<line x1="1" y1="{y1}" x2="23" y2="{y2}"/>' for y1, y2 in ((5.4, 8), (10.8, 13.4), (16.2, 18.8)))
     return (
         f'<svg class="icono-mega" viewBox="0 0 24 24" aria-label="Megaevolución" role="img">'
         f'<title>Megaevolución</title>'
         f'<defs><mask id="{id_mascara}"><rect width="24" height="24" fill="#fff"/>'
-        f'<g stroke="#000" stroke-width="1.6"><line x1="3" y1="9.6" x2="21" y2="4.6"/>'
-        f'<line x1="3" y1="15" x2="21" y2="10"/></g></mask></defs>'
-        f'<path fill="currentColor" mask="url(#{id_mascara})" d="M19.5 0.5 C 8.5 2.5, 3.5 7.5, 6.8 12.4 '
-        f'C 9 15.6, 8 19.6, 4.5 23.5 C 15.5 21.5, 20.5 16.5, 17.2 11.6 C 15 8.4, 16 4.4, 19.5 0.5 Z"/></svg>'
+        f'<g stroke="#000" stroke-width="1.8">{franjas}</g></mask></defs>'
+        f'<path fill="currentColor" mask="url(#{id_mascara})" d="M17.5 0.6 C 8.8 2, 3.6 6.4, 5.8 10.6 '
+        f'C 7.2 13.2, 10.2 13.8, 11 16.4 C 11.8 19, 10 21.6, 6.5 23.4 C 15.2 22, 20.4 18.8, 18.9 14.6 '
+        f'C 18 12, 14.6 11.2, 13.8 8.6 C 13.1 6.2, 14.4 2.8, 17.5 0.6 Z"/></svg>'
     )
+
+
+def tipos_html(tipos):
+    """«Fuego / Volador» -> cada tipo con su círculo de color e ícono, uno debajo del otro."""
+    partes = []
+    for tipo in tipos.split(" / "):
+        color = COLOR_TIPO.get(tipo, COLOR_OTROS)
+        partes.append(f'<span class="tipo-tabla"><span class="circulo-tipo" style="background:{color}">'
+                      f'{svg_tipo(tipo, color)}</span>{escape(tipo)}</span>')
+    return "".join(partes)
 
 
 def nombre_html(atacante):
@@ -310,7 +314,7 @@ Con un equipo de los 6 mejores a nivel {nivel_atacantes}, hacen falta al menos
                 color = COLOR_TIPO.get(nombre_tipo, COLOR_OTROS)
                 extra = f'<span class="clima" title="Potenciado por el clima">{icono("cloud")}</span>' if por_clima else ""
                 html += (f'<div class="tipo"><span class="simbolo" style="background:{color}">'
-                         f'{icono(ICONO_TIPO.get(nombre_tipo, "circle"))}</span>'
+                         f'{svg_tipo(nombre_tipo, color)}</span>'
                          f'<span class="nombre-tipo">{nombre_tipo}{extra}</span>'
                          f'<span class="mult">×{mult:.2f}</span></div>')
             return html
@@ -382,7 +386,7 @@ with col_resultados:
     filas = ""
     for i, (_, f) in enumerate(top.iterrows()):
         estrella = " ★" if f["Élite"] else ""
-        filas += (f"<tr><td>{i + 1}</td><td><b>{nombre_html(f['Atacante'])}</b></td><td>{escape(f['Tipos'])}</td>"
+        filas += (f"<tr><td>{i + 1}</td><td><b>{nombre_html(f['Atacante'])}</b></td><td>{tipos_html(f['Tipos'])}</td>"
                   f"<td>{escape(f['Ataque rápido'])}</td><td>{escape(f['Ataque cargado'])}{estrella}</td>"
                   f"<td>{f['DPS']:.1f}</td><td>{f['TDO']:.0f}</td><td>{f['Equilibrio']:.1f}</td></tr>")
     st.markdown(f"""

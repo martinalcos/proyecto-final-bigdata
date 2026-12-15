@@ -4,3 +4,7 @@ primaryColor = "#E8336B"
 backgroundColor = "#161B40"
 secondaryBackgroundColor = "#232A5C"
 textColor = "#FFFFFF"
+
+[server]
+# Volver a correr la app sola cada vez que se guarda un archivo (para ver los cambios al momento)
+runOnSave = true
