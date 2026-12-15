@@ -58,7 +58,6 @@ NIVELES_INCURSION = {
     "3 estrellas": {"vida": 3600, "multiplicador": 0.73, "tiempo": 180},
     "Mega": {"vida": 9000, "multiplicador": 0.79, "tiempo": 300},
     "5 estrellas (legendaria)": {"vida": 15000, "multiplicador": 0.79, "tiempo": 300},
-    "Élite": {"vida": 20000, "multiplicador": 0.79, "tiempo": 300},
     "Mega legendaria / Primigenia": {"vida": 22500, "multiplicador": 0.79, "tiempo": 300},
 }
 
@@ -82,15 +81,16 @@ MULTIPLICADORES_EXTRA = {
     49: 0.83529999, 50: 0.84029999, 51: 0.84529999,
 }
 
+# Orden del selector: primero «sin clima», después en orden alfabético
 CLIMAS = {
     "Sin clima que potencie": None,
-    "Soleado": "Clear",
     "Lluvioso": "Rainy",
-    "Parcialmente nublado": "Partly Cloudy",
-    "Nublado": "Overcast",
-    "Viento": "Windy",
-    "Nieve": "Snow",
     "Niebla": "Fog",
+    "Nieve": "Snow",
+    "Nublado": "Overcast",
+    "Parcialmente nublado": "Partly Cloudy",
+    "Soleado": "Clear",
+    "Viento": "Windy",
 }
 
 TIPOS_ES = {
@@ -521,9 +521,10 @@ def evaluar_pokemon(nombre, nivel, nombre_rapido, nombre_cargado, oscuro,
 # ---------------------------------------------------------------------------
 
 def tipos_contra_jefe(nombre_jefe, clima, datos):
-    """Lista de (tipo en español, multiplicador, ¿lo potencia el clima?) de más a menos eficaz."""
+    """Lista de (tipo en español, multiplicador, ¿lo potencia el clima?): de más a menos eficaz y,
+    con el mismo multiplicador, en orden alfabético."""
     jefe = buscar_pokemon(nombre_jefe, datos)
     potenciados = datos["clima"].get(clima, []) if clima else []
     lista = [(TIPOS_ES.get(t, t), efectividad(t, jefe["type"], datos["efectividad"]), t in potenciados)
              for t in datos["efectividad"]]
-    return sorted(lista, key=lambda x: -x[1])
+    return sorted(lista, key=lambda x: (-x[1], x[0]))

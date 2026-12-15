@@ -36,8 +36,8 @@ FORMAS = {"alolan": "alola", "paldean": "paldea"}
 def _nivel(seccion):
     """Convierte 'tier-5', 'mega', '☆☆☆ List', 'Shadow ☆ List'... en nuestro nivel."""
     s = seccion.lower()
-    if "elite" in s:
-        return "Élite"
+    if "elite" in s:  # las Élite ya no salen en la app: cuentan como legendarias de 5 estrellas
+        return "5 estrellas (legendaria)"
     if "primal" in s or ("mega" in s and "legendary" in s) or "super mega" in s:
         return "Mega legendaria / Primigenia"
     if "mega" in s:

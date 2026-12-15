@@ -136,7 +136,7 @@ def nombre_html(atacante):
 def borrar_filtros():
     """Regresa todos los controles de «Arma tu incursión» a sus valores iniciales."""
     for clave in list(st.session_state):
-        if clave.startswith("f_nivel_inc_"):
+        if clave.startswith("f_jefe_"):
             del st.session_state[clave]
     st.session_state.update(st.session_state["filtros_iniciales"])
 
@@ -209,40 +209,56 @@ with col_controles:
         encabezado("tune", "Arma tu incursión")
 
         with st.container(key="selector_rosa"):
-            # Primero las incursiones vigentes (con ●), después cualquier Pokémon.
-            # Si no se pudo consultar ninguna fuente, se usa la lista de PoGoAPI.
+            # Incursiones vigentes. Si no se pudo consultar ninguna fuente, se usa la lista de PoGoAPI.
             vigentes = cargar_vigentes()
             if vigentes:
                 jefes_hoy = vigentes["jefes"]
-                ayuda_jefe = (f"● = incursiones vigentes según {vigentes['fuente']} "
-                              f"(consultado el {vigentes['fecha']}). También puedes escribir cualquier Pokémon.")
+                fuente_vigentes = f"según {vigentes['fuente']} (consultado el {vigentes['fecha']})"
             else:
                 jefes_hoy = [dict(j, oscuro=False) for j in datos["jefes_actuales"]]
-                ayuda_jefe = "● = jefes según PoGoAPI (puede estar atrasado). También puedes escribir cualquier Pokémon."
-            orden_niveles = list(dps.NIVELES_INCURSION)[::-1]  # de la más difícil a la más fácil
-            jefes_hoy = sorted(jefes_hoy, key=lambda j: (orden_niveles.index(j["nivel"]), j["oscuro"], j["nombre"]))
-
-            opciones_jefe = {}
-            for j in jefes_hoy:
-                oscuro = " oscuro" if j["oscuro"] else ""
-                opciones_jefe[f"● {j['nombre']}{oscuro} · {j['nivel']}"] = (j["nombre"], j["nivel"])
-            for nombre, nivel_jefe in sorted(zip(datos["pokemon"]["nombre"], datos["pokemon"]["nivel_jefe"])):
-                opciones_jefe[nombre] = (nombre, nivel_jefe)
-            lista_jefes = list(opciones_jefe)
-            inicio = next((i for i, j in enumerate(jefes_hoy) if "5 estrellas" in j["nivel"]),
-                          lista_jefes.index("Heatran") if "Heatran" in lista_jefes else 0)
+                fuente_vigentes = "según PoGoAPI (puede estar atrasado)"
+            # Niveles de menor a mayor dificultad (según la vida del jefe)
+            niveles = sorted(dps.NIVELES_INCURSION, key=lambda n: dps.NIVELES_INCURSION[n]["vida"])
+            # Vigentes en orden alfabético; la versión oscura justo después de la normal
+            vigentes_por_nivel = {
+                n: sorted((j for j in jefes_hoy if j["nivel"] == n), key=lambda j: (j["nombre"].casefold(), j["oscuro"]))
+                for n in niveles
+            }
+            # Empieza en 5 estrellas si hay legendarias vigentes; si no, en el nivel más alto que tenga jefes
+            nivel_inicial = next((n for n in ["5 estrellas (legendaria)"] + niveles[::-1] if vigentes_por_nivel[n]),
+                                 "5 estrellas (legendaria)")
             st.session_state["filtros_iniciales"] = {
-                "f_jefe": lista_jefes[inicio], "f_clima": list(dps.CLIMAS)[0], "f_jugadores": 4,
+                "f_nivel_inc": nivel_inicial, "f_clima": list(dps.CLIMAS)[0], "f_jugadores": 4,
                 "f_nivel": 40, "f_criterio": "Equilibrio", "f_oscuros": True, "f_elite": False, "f_megas": True,
             }
-            nombre_jefe, nivel_sugerido = opciones_jefe[
-                st.selectbox(":material/skull: Elige al jefe de incursión", lista_jefes, index=inicio, key="f_jefe",
-                             help=ayuda_jefe)
+
+            # 1) Nivel de la incursión (dice cuántos jefes vigentes tiene cada nivel)
+            def texto_nivel(n):
+                k = len(vigentes_por_nivel[n])
+                return f"{n} · {k} vigente{'s' if k != 1 else ''}" if k else n
+            nivel_incursion = st.selectbox(":material/star: Nivel de la incursión", niveles, key="f_nivel_inc",
+                                           index=niveles.index(nivel_inicial), format_func=texto_nivel)
+
+            # 2) Jefe, filtrado por el nivel: primero los vigentes de ese nivel (●) y después los demás
+            #    Pokémon que pueden salir en ese nivel (Megas solo en niveles Mega, y al revés).
+            opciones_jefe = {}
+            for j in vigentes_por_nivel[nivel_incursion]:
+                opciones_jefe[f"● {j['nombre']}{' oscuro' if j['oscuro'] else ''}"] = j["nombre"]
+            pokemon = datos["pokemon"]
+            if nivel_incursion in ("Mega", "Mega legendaria / Primigenia"):
+                posibles = pokemon[pokemon["nivel_jefe"] == nivel_incursion]["nombre"]
+            else:
+                posibles = pokemon[~pokemon["mega"]]["nombre"]
+            for nombre in sorted(posibles, key=str.casefold):
+                opciones_jefe.setdefault(nombre, nombre)
+            lista_jefes = list(opciones_jefe)
+            ayuda_jefe = (f"Solo jefes de «{nivel_incursion}». ● = incursiones vigentes {fuente_vigentes}. "
+                          "Después vienen otros Pokémon que podrían salir en este nivel; también puedes escribir el nombre.")
+            nombre_jefe = opciones_jefe[
+                st.selectbox(":material/skull: Elige al jefe de incursión", lista_jefes, index=0,
+                             key=f"f_jefe_{nivel_incursion}", help=ayuda_jefe)
             ]
 
-            niveles = list(dps.NIVELES_INCURSION)
-            nivel_incursion = st.selectbox(":material/star: Nivel de la incursión", niveles, key=f"f_nivel_inc_{nombre_jefe}",
-                                           index=niveles.index(nivel_sugerido))
             clima_es = st.selectbox(":material/partly_cloudy_day: Clima", list(dps.CLIMAS), key="f_clima")
 
         st.divider()
@@ -427,7 +443,15 @@ with st.container(border=True, key="tarjeta_equipo"):
                 f'La app te dice en qué orden llevarlos y si alcanza el tiempo contra '
                 f'<b>{escape(nombre_jefe)}</b> con {texto_jugadores}.</p>', unsafe_allow_html=True)
 
-    nombres_pokemon = [VACIO] + sorted(datos["pokemon"]["nombre"])
+    nombres_pokemon = [VACIO] + sorted(datos["pokemon"]["nombre"], key=str.casefold)
+    # Ataques que el modelo considera mejores para cada Pokémon contra este jefe (para preseleccionarlos)
+    mejor_de_cada_uno = resultados.sort_values(criterio, ascending=False).drop_duplicates("Atacante")
+    mejores_ataques = {f["Atacante"]: (f["Ataque rápido"], f["Ataque cargado"]) for _, f in mejor_de_cada_uno.iterrows()}
+
+    def ordenar_ataques(normales, elite, validos):
+        """Primero los ataques normales y después los élite (★), cada grupo en orden alfabético."""
+        normales = sorted({m for m in normales if m in validos}, key=str.casefold)
+        return normales + sorted({m for m in elite if m in validos and m not in normales}, key=str.casefold)
     elegidos = []
     for i in range(dps.POKEMON_POR_EQUIPO):
         c_poke, c_nivel, c_rapido, c_cargado, c_oscuro = st.columns([2.2, 1, 1.8, 1.8, 0.9],
@@ -440,16 +464,19 @@ with st.container(border=True, key="tarjeta_equipo"):
         nivel = c_nivel.number_input("Nivel", min_value=1.0, max_value=51.0, value=40.0, step=0.5,
                                      key=f"mi_nivel_{i}", label_visibility=etiqueta)
         # Ataques que puede aprender (★ = élite o legado)
-        rapidos = [m for m in list(poke["fast_moves"]) + list(poke["elite_fast_moves"]) if m in datos["rapidos"]]
-        cargados = [m for m in list(poke["charged_moves"]) + list(poke["elite_charged_moves"]) if m in datos["cargados"]]
+        rapidos = ordenar_ataques(poke["fast_moves"], poke["elite_fast_moves"], datos["rapidos"])
+        cargados = ordenar_ataques(poke["charged_moves"], poke["elite_charged_moves"], datos["cargados"])
+        mejor_r, mejor_c = mejores_ataques.get(nombre, (None, None))
         if not rapidos or not cargados:
             c_rapido.caption("Sin ataques en los datos")
             continue
         estrella = lambda m, elite: f"{m} ★" if m in elite else m
         rapido = c_rapido.selectbox("Ataque rápido", rapidos, key=f"mi_rap_{i}_{nombre}",
+                                    index=rapidos.index(mejor_r) if mejor_r in rapidos else 0,
                                     format_func=lambda m: estrella(m, poke["elite_fast_moves"]),
                                     label_visibility=etiqueta)
         cargado = c_cargado.selectbox("Ataque cargado", cargados, key=f"mi_car_{i}_{nombre}",
+                                      index=cargados.index(mejor_c) if mejor_c in cargados else 0,
                                       format_func=lambda m: estrella(m, poke["elite_charged_moves"]),
                                       label_visibility=etiqueta)
         puede_ser_oscuro = poke["pokemon_id"] in datos["oscuros"] and poke["form"] == "Normal"
