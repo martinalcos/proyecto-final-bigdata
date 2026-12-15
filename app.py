@@ -58,8 +58,27 @@ def icono(nombre):
 
 
 # Íconos que distinguen a las Megas y a los oscuros (no se repiten con los de tipos)
-ICONO_OSCURO = "contrast"
 _contador_mega = itertools.count()
+
+
+def icono_oscuro():
+    """Ícono Oscuro (llama con dos flamas pequeñas a los lados), dibujado en SVG."""
+    return (
+        '<svg class="icono-oscuro" viewBox="0 0 24 24" aria-label="Oscuro" role="img"><title>Oscuro</title>'
+        '<g fill="currentColor">'
+        # Llama principal
+        '<path d="M12.2 0.8 C 8.6 3.6, 8.4 7.2, 9.4 10.2 C 8.2 9.6, 7.4 8.6, 7 7.4 C 5.1 10, 4.8 13.4, 5.8 16.2 '
+        'C 6.2 17.4, 5.6 18.4, 4 18.9 C 6.3 19.3, 7.5 20.6, 8.1 22.4 C 11.2 22.6, 14.3 21.7, 16.6 19.2 '
+        'C 19.7 16, 19.6 12.1, 17 9.8 C 17.3 11.3, 16.9 12.4, 16.1 13 C 16.6 9.8, 15.6 6.6, 13.2 5 '
+        'C 12.1 4, 11.8 2.4, 12.2 0.8 Z"/>'
+        # Flama izquierda
+        '<path d="M7.1 2.9 C 4.5 3.6, 3 5.6, 3.5 8 C 3.8 9.1, 4.5 9.8, 5.1 10.3 C 5.4 8.9, 6 7.8, 6.8 7 '
+        'C 5.9 6.1, 5.8 4.4, 7.1 2.9 Z"/>'
+        # Flama de abajo a la derecha
+        '<path d="M21 16.4 C 19.6 18.4, 17.6 19.5, 15.6 20.5 C 15.1 21.4, 15 22.4, 15.2 23.2 '
+        'C 18 22.7, 20.6 21.1, 21.4 18.7 C 21.6 17.9, 21.4 17.1, 21 16.4 Z"/>'
+        '</g></svg>'
+    )
 
 
 def icono_mega():
@@ -85,7 +104,7 @@ def nombre_html(atacante):
     if atacante.endswith(dps.SUFIJO_OSCURO):
         nombre = atacante[:-len(dps.SUFIJO_OSCURO)]
         return (f'{escape(nombre)}<br><span class="etiqueta-oscuro">'
-                f'<span class="material-symbols-rounded">{ICONO_OSCURO}</span>Oscuro</span>')
+                f'{icono_oscuro()}Oscuro</span>')
     if atacante.startswith(("Mega ", "Primal ")):
         return f'{icono_mega()}{escape(atacante)}'
     return escape(atacante)
