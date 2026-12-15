@@ -189,14 +189,16 @@ fecha_datos = archivo_fecha.read_text(encoding="utf-8").strip() if archivo_fecha
 # ---------------------------------------------------------------------------
 st.markdown(f"""
 <div class="cabecera">
-  <div class="titulo">{icono("swords")}<h1>DPS Raid Planner</h1></div>
+  <div class="cabecera-izquierda">
+    <div class="titulo">{icono("swords")}<h1>DPS Raid Planner</h1></div>
+    <p class="pregunta">¿Qué Pokémon llevar a la incursión y cuántos jugadores hacen falta?</p>
+  </div>
   <div class="cabecera-derecha">
     <p class="descripcion">Para grupos pequeños de jugadores que quieren ganar incursiones con la menor
     cantidad de personas. Criterio: más daño por segundo sin caer demasiado rápido.</p>
     <a class="boton-degradado" href="#datos">Datos y limitaciones{icono("arrow_downward")}</a>
   </div>
 </div>
-<p class="pregunta">¿Qué Pokémon llevar a la incursión y cuántos jugadores hacen falta?</p>
 """, unsafe_allow_html=True)
 
 col_controles, col_recomendacion, col_resultados = st.columns([1, 1, 1.75], gap="medium")

@@ -44,15 +44,22 @@
 }
 
 /* ---------- Encabezado ---------- */
-.cabecera { display: flex; align-items: center; justify-content: space-between; gap: 2rem; flex-wrap: wrap; }
-.titulo { display: flex; align-items: center; gap: .6rem; }
+/* Escritorio: a la izquierda título + pregunta; a la derecha descripción + botón, separados por una línea */
+.cabecera {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center;
+  column-gap: 2.5rem; row-gap: 1rem; margin-bottom: 1.6rem;
+}
+.titulo { display: flex; align-items: center; gap: .7rem; }
 .titulo .material-symbols-rounded {
   font-size: 3.2rem; color: #fff; background: linear-gradient(135deg, #E8336B, #B44FE0);
   border-radius: 50%; padding: .45rem;
 }
 .titulo h1 { font-size: 3.6rem; font-weight: 700; margin: 0; padding: 0; color: #fff; letter-spacing: -1px; }
-.cabecera-derecha { flex: 1; min-width: 320px; max-width: 760px; display: flex; flex-direction: column; align-items: flex-end; gap: .7rem; }
-.stApp p.descripcion { font-size: var(--texto-md) !important; line-height: 1.45; color: #E6E8F7; margin: 0; }
+.cabecera-derecha {
+  display: flex; flex-direction: column; align-items: flex-start; gap: .9rem;
+  border-left: 2px solid var(--borde); padding: .3rem 0 .3rem 2.5rem;
+}
+.stApp p.descripcion { font-size: var(--texto-md) !important; line-height: 1.5; color: var(--color-suave); margin: 0; max-width: 60ch; }
 .boton-degradado {
   background: linear-gradient(90deg, #3D5AFE, #B44FE0); color: #fff !important; text-decoration: none !important;
   padding: .45rem 1.6rem; border-radius: 999px; font-weight: 600; font-size: var(--texto-sm);
@@ -63,7 +70,11 @@
 .stApp p.nota-mega { font-size: var(--texto-base) !important; line-height: 1.45; color: #E6E8F7; background: rgba(180, 79, 224, .14);
   border: 1px solid #B44FE0; border-radius: 14px; padding: .6rem .8rem; margin-top: .6rem; }
 
-.stApp p.pregunta { font-size: var(--texto-md) !important; font-weight: 500; color: var(--rosa-claro); margin: .4rem 0 1.2rem; }
+/* La pregunta queda alineada con el texto del título (después del ícono) */
+.stApp p.pregunta {
+  font-size: var(--texto-md) !important; font-weight: 500; color: var(--rosa-claro);
+  margin: .6rem 0 0 calc(3.2rem + .9rem + .7rem); line-height: 1.4;
+}
 
 /* ---------- Tarjetas ---------- */
 [class*="st-key-tarjeta_"] {
@@ -236,10 +247,13 @@ svg.icono-mega {
   .block-container { padding: 1.2rem .8rem 2rem; }
 
   /* Encabezado más compacto */
-  .titulo .material-symbols-rounded { font-size: 2rem; padding: .35rem; }
-  .titulo h1 { font-size: 2.2rem; letter-spacing: -.5px; }
-  .cabecera { gap: 1rem; }
-  .cabecera-derecha { min-width: 0; }
+  .titulo .material-symbols-rounded { font-size: 1.8rem; padding: .32rem; }
+  .titulo h1 { font-size: clamp(1.6rem, 8.4vw, 2.2rem); letter-spacing: -.5px; white-space: nowrap; }
+  .titulo { gap: .55rem; }
+  /* Celular: todo en una columna, alineado a la izquierda; el botón a todo lo ancho */
+  .stApp p.pregunta { margin-left: 0; margin-top: .8rem; }
+  .cabecera .cabecera-derecha { flex-direction: column; align-items: stretch; gap: .8rem; }
+  .boton-degradado { justify-content: center; padding: .6rem 1rem; }
   :root { --texto-md: 1rem; --texto-lg: 1.1rem; --titulo-tarjeta: 1.25rem; }
 
   /* Tarjetas con menos relleno y títulos más chicos */
@@ -291,4 +305,14 @@ svg.icono-mega {
     flex-basis: 100% !important; min-width: 100% !important;
   }
   .titulo h1 { font-size: 3rem; }
+}
+
+/* Tableta y celular (hasta 1100 px): encabezado en una columna; descripción y botón debajo, sin línea divisoria */
+@media (max-width: 1100px) {
+  .cabecera { grid-template-columns: 1fr; row-gap: 1.1rem; }
+  .cabecera-derecha {
+    border-left: none; padding: 1.1rem 0 0; border-top: 1px solid var(--borde);
+    flex-direction: row; align-items: center; justify-content: space-between; gap: 1.5rem;
+  }
+  .boton-degradado { flex-shrink: 0; }
 }
