@@ -8,6 +8,7 @@ Los cálculos están en dps.py; aquí solo se muestran.
 El diseño (colores, letras, tarjetas) está en estilos.css.
 """
 
+import itertools
 from html import escape
 from pathlib import Path
 
@@ -57,8 +58,22 @@ def icono(nombre):
 
 
 # Íconos que distinguen a las Megas y a los oscuros (no se repiten con los de tipos)
-ICONO_MEGA = "genetics"
 ICONO_OSCURO = "contrast"
+_contador_mega = itertools.count()
+
+
+def icono_mega():
+    """Ícono Mega (hélice en S con franjas), dibujado en SVG. Toma el color del texto (currentColor)."""
+    id_mascara = f"mascara-mega-{next(_contador_mega)}"
+    return (
+        f'<svg class="icono-mega" viewBox="0 0 24 24" aria-label="Megaevolución" role="img">'
+        f'<title>Megaevolución</title>'
+        f'<defs><mask id="{id_mascara}"><rect width="24" height="24" fill="#fff"/>'
+        f'<g stroke="#000" stroke-width="1.6"><line x1="3" y1="9.6" x2="21" y2="4.6"/>'
+        f'<line x1="3" y1="15" x2="21" y2="10"/></g></mask></defs>'
+        f'<path fill="currentColor" mask="url(#{id_mascara})" d="M19.5 0.5 C 8.5 2.5, 3.5 7.5, 6.8 12.4 '
+        f'C 9 15.6, 8 19.6, 4.5 23.5 C 15.5 21.5, 20.5 16.5, 17.2 11.6 C 15 8.4, 16 4.4, 19.5 0.5 Z"/></svg>'
+    )
 
 
 def nombre_html(atacante):
@@ -72,8 +87,7 @@ def nombre_html(atacante):
         return (f'{escape(nombre)}<br><span class="etiqueta-oscuro">'
                 f'<span class="material-symbols-rounded">{ICONO_OSCURO}</span>Oscuro</span>')
     if atacante.startswith(("Mega ", "Primal ")):
-        return (f'<span class="icono-mega material-symbols-rounded" title="Megaevolución">{ICONO_MEGA}</span>'
-                f'{escape(atacante)}')
+        return f'{icono_mega()}{escape(atacante)}'
     return escape(atacante)
 
 
@@ -245,7 +259,7 @@ Con un equipo de los 6 mejores a nivel {nivel_atacantes}, hacen falta al menos
         if mega_equipo:
             tipos_mega = dps.tipos_bono_mega(mega_equipo, datos)
             texto_tipos = " / ".join(dps.TIPOS_ES.get(t, t) for t in tipos_mega)
-            st.markdown(f'<p class="nota-mega">{icono(ICONO_MEGA)} Cada jugador lleva <b>1 Mega</b> (solo se puede '
+            st.markdown(f'<p class="nota-mega">{icono_mega()} Cada jugador lleva <b>1 Mega</b> (solo se puede '
                         f'tener una activa): <b>{escape(mega_equipo)}</b>. Mientras está en la incursión, '
                         f'los ataques de tipo {texto_tipos} de todo el grupo pegan ×{dps.BONO_MEGA_MISMO_TIPO:g} '
                         f'y los demás ×{dps.BONO_MEGA_OTRO_TIPO:g}.</p>', unsafe_allow_html=True)

@@ -40,7 +40,7 @@
 .boton-degradado:hover { filter: brightness(1.15); }
 .stApp p.nota-mega { font-size: 1rem !important; line-height: 1.45; color: #E6E8F7; background: rgba(180, 79, 224, .14);
   border: 1px solid #B44FE0; border-radius: 14px; padding: .6rem .8rem; margin-top: .6rem; }
-.nota-mega .material-symbols-rounded { vertical-align: -5px; color: #F28AAE; }
+.nota-mega svg.icono-mega { width: 1.3em; height: 1.3em; vertical-align: -.25em; color: #F28AAE; }
 .stApp p.pregunta { font-size: 1.2rem !important; font-weight: 500; color: #F28AAE; margin: .4rem 0 1.2rem; }
 
 /* ---------- Tarjetas ---------- */
@@ -184,6 +184,6 @@ hr, [data-testid="stDivider"] hr { border-color: #343C7A !important; }
   font-size: .78em; font-weight: 500; color: #B9A2F0; letter-spacing: .3px;
 }
 .etiqueta-oscuro .material-symbols-rounded { font-size: 1.15em; color: #B9A2F0; }
-.icono-mega.material-symbols-rounded {
-  font-size: 1.1em; color: #FF5C8D; vertical-align: -.18em; margin-right: .2em;
+svg.icono-mega {
+  width: 1.3em; height: 1.3em; color: #FF5C8D; vertical-align: -.28em; margin-right: .25em;
 }
